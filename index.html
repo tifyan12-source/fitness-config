@@ -1,0 +1,1212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>FitCoach</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="theme-color" content="#2563eb">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="FitCoach">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap">
+<style>
+:root {
+  --bg: #f8f9fb; --surface: #ffffff; --surface-2: #f1f3f7; --border: #e4e7ef;
+  --fg: #111827; --fg-muted: #6b7280; --fg-subtle: #9ca3af;
+  --accent: #2563eb; --accent-light: #eff6ff; --accent-dark: #1d4ed8;
+  --green: #16a34a; --green-light: #f0fdf4; --amber: #d97706; --amber-light: #fffbeb;
+  --red: #dc2626; --red-light: #fef2f2; --purple: #7c3aed; --purple-light: #f5f3ff;
+  --radius: 10px; --radius-sm: 6px;
+  --shadow: 0 1px 3px rgba(0,0,0,.08), 0 1px 2px rgba(0,0,0,.06);
+  --shadow-md: 0 4px 12px rgba(0,0,0,.1);
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0f1117; --surface: #1a1d27; --surface-2: #21242f; --border: #2d3141;
+    --fg: #f1f5f9; --fg-muted: #94a3b8; --fg-subtle: #64748b;
+    --accent: #3b82f6; --accent-light: #1e3a5f; --accent-dark: #60a5fa;
+    --green: #22c55e; --green-light: #052e16; --amber: #f59e0b; --amber-light: #2d1f00;
+    --red: #ef4444; --red-light: #2d0a0a; --purple: #a78bfa; --purple-light: #2d1b69;
+    color-scheme: dark;
+  }
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { height: 100%; font-family: 'Inter', system-ui, sans-serif; background: var(--bg); color: var(--fg); font-size: 14px; line-height: 1.5; }
+button { font-family: inherit; }
+
+.app { display: flex; flex-direction: column; height: 100%; overflow: hidden; padding-top: env(safe-area-inset-top, 0px); }
+
+.topnav {
+  display: flex; align-items: center; gap: 12px;
+  padding: 0 max(16px, env(safe-area-inset-right,0px)) 0 max(16px, env(safe-area-inset-left,0px));
+  height: 56px; background: var(--surface); border-bottom: 1px solid var(--border); flex-shrink: 0; z-index: 20;
+}
+.logo { font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 18px; color: var(--accent); letter-spacing: -.3px; }
+.logo span { color: var(--fg-muted); font-weight: 500; }
+.nav-tabs { display: flex; gap: 2px; margin-left: auto; background: var(--surface-2); padding: 3px; border-radius: 8px; }
+.nav-tab { padding: 5px 14px; border-radius: 6px; border: none; cursor: pointer; font-size: 13px; font-weight: 500; color: var(--fg-muted); background: transparent; transition: all .15s; white-space: nowrap; }
+.nav-tab.active { background: var(--surface); color: var(--fg); box-shadow: var(--shadow); }
+.nav-tab:hover:not(.active) { color: var(--fg); }
+.avatar { width: 32px; height: 32px; border-radius: 50%; background: var(--accent); color: white; display: flex; align-items: center; justify-content: center; font-weight: 600; font-size: 13px; flex-shrink: 0; margin-left: 8px; }
+
+.main { display: flex; flex: 1; overflow: hidden; }
+.sidebar { width: 240px; flex-shrink: 0; border-right: 1px solid var(--border); overflow-y: auto; background: var(--surface); display: flex; flex-direction: column; }
+.content { flex: 1; overflow-y: auto; padding: 24px max(16px, env(safe-area-inset-right,0px)) 24px max(16px, env(safe-area-inset-left,0px)); }
+
+.sidebar-section { padding: 16px 12px 8px; }
+.sidebar-foot { margin-top: auto; padding: 12px 20px 16px; }
+.link-btn { background: none; border: none; color: var(--fg-subtle); font-size: 12px; cursor: pointer; text-decoration: underline; }
+.sidebar-label { font-size: 11px; font-weight: 600; color: var(--fg-subtle); text-transform: uppercase; letter-spacing: .07em; padding: 0 8px; margin-bottom: 6px; }
+.sidebar-item { display: flex; align-items: center; gap: 10px; padding: 8px; border-radius: var(--radius-sm); cursor: pointer; color: var(--fg-muted); font-weight: 500; transition: all .12s; }
+.sidebar-item:hover { background: var(--surface-2); color: var(--fg); }
+.sidebar-item.active { background: var(--accent-light); color: var(--accent); }
+.sidebar-item .icon { width: 20px; text-align: center; font-size: 15px; }
+.trainee-item { display: flex; align-items: center; gap: 8px; padding: 8px; border-radius: var(--radius-sm); cursor: pointer; transition: all .12s; }
+.trainee-item:hover { background: var(--surface-2); }
+.trainee-item.active { background: var(--accent-light); }
+.trainee-avatar { width: 28px; height: 28px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 700; flex-shrink: 0; }
+.trainee-name { font-size: 13px; font-weight: 500; color: var(--fg); }
+.trainee-status { font-size: 11px; color: var(--fg-muted); }
+.badge { display: inline-flex; align-items: center; justify-content: center; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px; background: var(--red); color: white; font-size: 10px; font-weight: 700; margin-left: auto; }
+.badge:empty { display: none; }
+
+.view { display: none; }
+.view.active { display: block; }
+
+.page-header { margin-bottom: 24px; }
+.page-title { font-family: 'Space Grotesk', sans-serif; font-size: 22px; font-weight: 700; letter-spacing: -.3px; }
+.page-subtitle { font-size: 13px; color: var(--fg-muted); margin-top: 2px; }
+.header-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+
+.card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 20px; box-shadow: var(--shadow); }
+.card + .card { margin-top: 16px; }
+.card-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; }
+.card-title { font-family: 'Space Grotesk', sans-serif; font-size: 15px; font-weight: 600; }
+.empty { font-size: 13px; color: var(--fg-subtle); font-style: italic; }
+
+.btn { display: inline-flex; align-items: center; gap: 6px; padding: 7px 14px; border-radius: var(--radius-sm); border: none; cursor: pointer; font-size: 13px; font-weight: 500; transition: all .15s; }
+.btn-primary { background: var(--accent); color: white; }
+.btn-primary:hover { background: var(--accent-dark); }
+.btn-secondary { background: var(--surface-2); color: var(--fg); border: 1px solid var(--border); }
+.btn-secondary:hover { background: var(--border); }
+.btn-success { background: var(--green-light); color: var(--green); border: 1px solid var(--green); }
+.btn-sm { padding: 4px 10px; font-size: 12px; }
+.btn-ghost { background: transparent; color: var(--fg-muted); padding: 4px 8px; }
+.btn-ghost:hover { color: var(--fg); background: var(--surface-2); }
+
+.grid-2 { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: 16px; }
+.grid-2 > *, .grid-3 > * { min-width: 0; }
+.content { min-width: 0; }
+.grid-3 { display: grid; grid-template-columns: repeat(3,1fr); gap: 16px; }
+
+.stat-tile { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px; box-shadow: var(--shadow); }
+.stat-value { font-family: 'Space Grotesk', sans-serif; font-size: 28px; font-weight: 700; font-variant-numeric: tabular-nums; letter-spacing: -.5px; }
+.stat-label { font-size: 12px; color: var(--fg-muted); margin-top: 2px; }
+.stat-delta { font-size: 12px; font-weight: 600; margin-top: 4px; }
+.stat-delta.up { color: var(--green); }
+.stat-delta.warn { color: var(--amber); }
+
+.overview-grid { display: grid; grid-template-columns: repeat(4,1fr); gap: 14px; margin-bottom: 24px; }
+
+.table-wrap { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; min-width: 480px; }
+th { text-align: left; font-size: 11px; font-weight: 600; color: var(--fg-subtle); text-transform: uppercase; letter-spacing: .07em; padding: 10px 12px; border-bottom: 1px solid var(--border); }
+td { padding: 12px; border-bottom: 1px solid var(--border); font-size: 13px; vertical-align: middle; }
+tr:last-child td { border-bottom: none; }
+tr:hover td { background: var(--surface-2); }
+.pill { display: inline-flex; align-items: center; padding: 2px 10px; border-radius: 20px; font-size: 11px; font-weight: 600; white-space: nowrap; }
+.pill-green { background: var(--green-light); color: var(--green); }
+.pill-amber { background: var(--amber-light); color: var(--amber); }
+.pill-blue { background: var(--accent-light); color: var(--accent); }
+.pill-purple { background: var(--purple-light); color: var(--purple); }
+.pill-gray { background: var(--surface-2); color: var(--fg-muted); }
+
+.week-block { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; margin-bottom: 12px; box-shadow: var(--shadow); }
+.week-block.current { border-color: var(--accent); }
+.week-header { display: flex; align-items: center; gap: 12px; padding: 14px 16px; border-bottom: 1px solid var(--border); background: var(--surface-2); cursor: pointer; flex-wrap: wrap; }
+.week-label { font-family: 'Space Grotesk', sans-serif; font-weight: 600; font-size: 14px; }
+.week-miles { font-size: 12px; color: var(--fg-muted); margin-left: auto; }
+.week-chevron { color: var(--fg-muted); transition: transform .2s; }
+.week-chevron.open { transform: rotate(90deg); }
+.week-note { padding: 10px 16px; font-size: 12px; color: var(--fg-muted); border-top: 1px solid var(--border); }
+.week-days { display: grid; grid-template-columns: repeat(7,minmax(0,1fr)); }
+.day-cell { padding: 10px 8px; border-right: 1px solid var(--border); min-height: 80px; }
+.day-cell:last-child { border-right: none; }
+.day-name { font-size: 10px; font-weight: 700; color: var(--fg-subtle); text-transform: uppercase; letter-spacing: .06em; margin-bottom: 4px; }
+.day-workout { font-size: 11px; line-height: 1.4; }
+.day-workout.rest { color: var(--fg-subtle); font-style: italic; }
+.day-miles { display: inline-block; margin-top: 4px; font-size: 10px; font-weight: 700; color: var(--accent); background: var(--accent-light); padding: 1px 6px; border-radius: 10px; }
+
+.cal-header { display: flex; align-items: center; gap: 12px; margin-bottom: 20px; }
+.cal-nav { display: flex; align-items: center; gap: 8px; }
+.cal-nav button { width: 32px; height: 32px; border-radius: 50%; border: 1px solid var(--border); background: var(--surface); color: var(--fg-muted); cursor: pointer; font-size: 16px; display: flex; align-items: center; justify-content: center; }
+.cal-nav button:hover { background: var(--surface-2); color: var(--fg); }
+.cal-month { font-family: 'Space Grotesk', sans-serif; font-size: 18px; font-weight: 700; min-width: 150px; text-align: center; }
+.cal-grid { display: grid; grid-template-columns: repeat(7,minmax(0,1fr)); gap: 2px; }
+.cal-dow { text-align: center; font-size: 11px; font-weight: 700; color: var(--fg-subtle); text-transform: uppercase; letter-spacing: .06em; padding: 6px 0; }
+.cal-day { min-height: 72px; border-radius: var(--radius-sm); background: var(--surface); border: 1px solid var(--border); padding: 6px; cursor: pointer; transition: all .12s; position: relative; overflow: hidden; }
+.cal-day:hover { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent-light); }
+.cal-day.has-workout { background: var(--accent-light); border-color: var(--accent); }
+.cal-day.rest-day { background: var(--surface-2); }
+.cal-day.today { box-shadow: 0 0 0 2px var(--accent); }
+.cal-day.selected { outline: 2px solid var(--fg); outline-offset: -2px; }
+.cal-day.blank { visibility: hidden; cursor: default; }
+.cal-day-num { font-size: 12px; font-weight: 600; color: var(--fg-muted); margin-bottom: 3px; display: flex; justify-content: space-between; }
+.cal-day.today .cal-day-num { color: var(--accent); }
+.cal-day-label { font-size: 10px; color: var(--accent); font-weight: 600; line-height: 1.3; }
+.cal-day-mi { font-size: 10px; color: var(--fg-muted); margin-top: 2px; }
+.cal-day.rest-day .cal-day-label { color: var(--fg-subtle); font-weight: 400; font-style: italic; }
+.cal-check { color: var(--green); font-weight: 700; }
+
+.detail-panel { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 20px; box-shadow: var(--shadow-md); position: sticky; top: 0; }
+.detail-date { font-size: 12px; color: var(--fg-muted); font-weight: 500; margin-bottom: 4px; }
+.detail-title { font-family: 'Space Grotesk', sans-serif; font-size: 17px; font-weight: 700; margin-bottom: 12px; }
+.detail-desc { font-size: 13px; color: var(--fg-muted); line-height: 1.6; margin-bottom: 16px; }
+.detail-meta { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 16px; }
+.meta-chip { display: flex; align-items: center; gap: 4px; padding: 4px 10px; border-radius: 20px; background: var(--surface-2); font-size: 12px; font-weight: 500; color: var(--fg-muted); }
+
+.comments-section { margin-top: 16px; border-top: 1px solid var(--border); padding-top: 16px; }
+.comment { display: flex; gap: 10px; margin-bottom: 12px; }
+.comment-body { flex: 1; min-width: 0; }
+.comment-name { font-size: 12px; font-weight: 600; }
+.comment-time { font-size: 11px; color: var(--fg-subtle); margin-left: 6px; font-weight: 400; }
+.comment-text { font-size: 13px; color: var(--fg-muted); margin-top: 2px; line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; }
+.comment-input-row { display: flex; gap: 8px; margin-top: 12px; }
+.comment-input { flex: 1; padding: 8px 12px; border-radius: var(--radius-sm); border: 1px solid var(--border); background: var(--surface-2); color: var(--fg); font-size: 13px; font-family: inherit; resize: none; }
+.comment-input:focus { outline: none; border-color: var(--accent); }
+.bubble { padding: 10px; border-radius: 8px; margin-top: 4px; display: inline-block; text-align: left; background: var(--surface-2); color: var(--fg); }
+.bubble.mine { background: var(--accent); color: white; }
+.bubble.unread { background: var(--green-light); border: 1px solid var(--green); }
+
+.reschedule-hint { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--fg-muted); margin-top: 8px; padding: 10px; background: var(--amber-light); border-radius: var(--radius-sm); }
+
+.upload-zone { border: 2px dashed var(--border); border-radius: var(--radius); padding: 32px; text-align: center; cursor: pointer; transition: all .15s; }
+.upload-zone:hover, .upload-zone.drag { border-color: var(--accent); background: var(--accent-light); }
+.upload-icon { font-size: 36px; margin-bottom: 10px; }
+.upload-title { font-weight: 600; font-size: 15px; margin-bottom: 4px; }
+.upload-sub { font-size: 13px; color: var(--fg-muted); }
+.step { display: flex; gap: 12px; align-items: flex-start; }
+.step-num { width: 28px; height: 28px; border-radius: 50%; background: var(--accent); color: white; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 13px; flex-shrink: 0; }
+
+.notif-item { display: flex; align-items: flex-start; gap: 12px; padding: 14px; border-radius: var(--radius-sm); background: var(--surface-2); margin-bottom: 8px; }
+.notif-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); flex-shrink: 0; margin-top: 5px; }
+.notif-dot.read { background: var(--fg-subtle); }
+.notif-text { font-size: 13px; }
+.notif-quote { font-size: 12px; color: var(--fg-muted); margin-top: 4px; padding: 8px; background: var(--surface); border-radius: 6px; }
+.notif-time { font-size: 11px; color: var(--fg-subtle); margin-top: 2px; }
+
+.modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,.45); z-index: 100; display: none; align-items: center; justify-content: center; padding: 20px; }
+.modal-overlay.open { display: flex; }
+.modal { background: var(--surface); border-radius: var(--radius); padding: 24px; width: 100%; max-width: 440px; box-shadow: var(--shadow-md); }
+.modal-title { font-family: 'Space Grotesk', sans-serif; font-size: 17px; font-weight: 700; margin-bottom: 16px; }
+.form-row { margin-bottom: 14px; }
+.form-label { font-size: 12px; font-weight: 600; color: var(--fg-muted); margin-bottom: 4px; display: block; text-transform: uppercase; letter-spacing: .05em; }
+.form-input { width: 100%; padding: 9px 12px; border-radius: var(--radius-sm); border: 1px solid var(--border); background: var(--surface-2); color: var(--fg); font-size: 13px; font-family: inherit; }
+.form-input:focus { outline: none; border-color: var(--accent); }
+.form-error { color: var(--red); font-size: 12px; min-height: 16px; }
+.modal-actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 20px; }
+
+.toast { position: fixed; left: 50%; bottom: calc(24px + env(safe-area-inset-bottom,0px)); transform: translate(-50%, 20px); background: var(--fg); color: var(--bg); padding: 10px 16px; border-radius: 8px; font-size: 13px; font-weight: 500; opacity: 0; pointer-events: none; transition: all .2s; z-index: 200; max-width: 90vw; }
+.toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+.bottomnav { display: none; }
+
+@media (max-width: 700px) {
+  .sidebar { display: none !important; }
+  .bottomnav { display: flex; flex-shrink: 0; background: var(--surface); border-top: 1px solid var(--border); padding-bottom: env(safe-area-inset-bottom,0px); }
+  .bottomnav button { flex: 1; background: none; border: none; padding: 8px 4px 6px; font-size: 11px; color: var(--fg-muted); cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 2px; position: relative; }
+  .bottomnav button .icon { font-size: 18px; }
+  .bottomnav button.active { color: var(--accent); font-weight: 600; }
+  .bottomnav .badge { position: absolute; top: 4px; left: calc(50% + 6px); margin: 0; }
+  .overview-grid { grid-template-columns: repeat(2,1fr); }
+  .week-days { grid-template-columns: repeat(4,minmax(0,1fr)); }
+  .day-cell { border-bottom: 1px solid var(--border); }
+  .grid-2, .grid-3 { grid-template-columns: minmax(0,1fr); }
+  .cal-grid { gap: 1px; }
+  .cal-day { min-height: 52px; padding: 4px; }
+  .cal-day-label { font-size: 9px; overflow-wrap: anywhere; }
+  .logo { font-size: 16px; }
+  .topnav { gap: 8px; }
+  .detail-panel { position: static; margin-top: 16px; }
+  .toast { bottom: calc(80px + env(safe-area-inset-bottom,0px)); }
+}
+@media (max-width: 480px) {
+  .nav-tabs .nav-tab { padding: 5px 10px; font-size: 12px; }
+  .cal-day-mi { display: none; }
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <nav class="topnav">
+    <div class="logo">Fit<span>Coach</span></div>
+    <div class="nav-tabs">
+      <button class="nav-tab active" onclick="switchRole('coach')" id="tab-coach">Coach</button>
+      <button class="nav-tab" onclick="switchRole('trainee')" id="tab-trainee">Trainee</button>
+    </div>
+    <div class="avatar" id="role-avatar">SC</div>
+  </nav>
+
+  <div class="main">
+    <!-- COACH SIDEBAR -->
+    <aside class="sidebar" id="coach-sidebar">
+      <div class="sidebar-section">
+        <div class="sidebar-label">Menu</div>
+        <div class="sidebar-item" data-view="dashboard" onclick="showCoachView('dashboard')"><span class="icon">📊</span> Dashboard</div>
+        <div class="sidebar-item" data-view="plans" onclick="showCoachView('plans')"><span class="icon">📋</span> Plans</div>
+        <div class="sidebar-item" data-view="upload" onclick="showCoachView('upload')"><span class="icon">⬆️</span> Import Spreadsheet</div>
+        <div class="sidebar-item" data-view="notifications" onclick="showCoachView('notifications')"><span class="icon">🔔</span> Notifications <span class="badge" data-count="notifs"></span></div>
+      </div>
+      <div class="sidebar-section">
+        <div class="sidebar-label">Trainees</div>
+        <div id="sidebar-trainees"></div>
+      </div>
+      <div class="sidebar-foot"><button class="link-btn" onclick="resetDemo()">Reset demo data</button></div>
+    </aside>
+
+    <!-- TRAINEE SIDEBAR -->
+    <aside class="sidebar" id="trainee-sidebar" style="display:none">
+      <div class="sidebar-section">
+        <div class="sidebar-label">My Training</div>
+        <div class="sidebar-item" data-view="calendar" onclick="showTraineeView('calendar')"><span class="icon">📅</span> Calendar</div>
+        <div class="sidebar-item" data-view="progress" onclick="showTraineeView('progress')"><span class="icon">📈</span> Progress</div>
+        <div class="sidebar-item" data-view="messages" onclick="showTraineeView('messages')"><span class="icon">💬</span> Messages <span class="badge" style="background:var(--green)" data-count="messages"></span></div>
+      </div>
+      <div class="sidebar-section">
+        <div class="sidebar-label">My Coach</div>
+        <div class="trainee-item">
+          <div class="trainee-avatar" style="background:#fef3c7;color:#d97706">SC</div>
+          <div><div class="trainee-name">Sarah Chen</div><div class="trainee-status">Your Coach</div></div>
+        </div>
+      </div>
+      <div class="sidebar-section">
+        <div class="sidebar-label">Goal</div>
+        <div style="padding:0 8px">
+          <div style="font-size:13px;font-weight:600" id="goal-race">Tokyo Marathon</div>
+          <div style="font-size:12px;color:var(--fg-muted);margin-top:2px" id="goal-date"></div>
+          <div style="margin-top:8px;background:var(--surface-2);border-radius:20px;height:6px;overflow:hidden">
+            <div id="goal-bar" style="width:0;height:100%;background:var(--accent);border-radius:20px"></div>
+          </div>
+          <div style="font-size:11px;color:var(--fg-muted);margin-top:4px" id="goal-progress"></div>
+        </div>
+      </div>
+      <div class="sidebar-foot"><button class="link-btn" onclick="resetDemo()">Reset demo data</button></div>
+    </aside>
+
+    <main class="content" id="content">
+      <!-- ===== COACH VIEWS ===== -->
+      <div id="coach-views">
+        <div class="view active" id="view-dashboard">
+          <div class="page-header">
+            <div class="page-title" id="greeting">Hello, Sarah 👋</div>
+            <div class="page-subtitle" id="dash-subtitle"></div>
+          </div>
+          <div class="overview-grid" id="overview-grid"></div>
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">Trainee Overview</div>
+              <button class="btn btn-primary btn-sm" onclick="openAddTrainee()">+ Add Trainee</button>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Trainee</th><th>Plan</th><th>Week</th><th>Last Activity</th><th>Status</th><th></th></tr></thead>
+                <tbody id="trainee-table"></tbody>
+              </table>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-header"><div class="card-title">Recent Activity</div>
+              <button class="btn btn-ghost btn-sm" onclick="showCoachView('notifications')">See all →</button></div>
+            <div id="recent-activity"></div>
+          </div>
+        </div>
+
+        <div class="view" id="view-plans">
+          <div class="page-header header-row">
+            <div>
+              <div class="page-title">Training Plans</div>
+              <div class="page-subtitle" id="plans-subtitle"></div>
+            </div>
+            <div style="display:flex;gap:8px">
+              <button class="btn btn-secondary btn-sm" onclick="showCoachView('upload')">Import Spreadsheet</button>
+              <button class="btn btn-primary btn-sm" onclick="openAssign()">Assign to Trainee</button>
+            </div>
+          </div>
+          <div id="weeks-container"></div>
+        </div>
+
+        <div class="view" id="view-upload">
+          <div class="page-header">
+            <div class="page-title">Import Spreadsheet</div>
+            <div class="page-subtitle">Upload your Excel or Google Sheets training plan to get started</div>
+          </div>
+          <div class="card">
+            <div class="upload-zone" id="upload-zone" onclick="document.getElementById('file-input').click()">
+              <div class="upload-icon">📊</div>
+              <div class="upload-title">Drop your spreadsheet here</div>
+              <div class="upload-sub">Supports .xlsx, .csv, or a Google Sheets link</div>
+              <button class="btn btn-primary" style="margin-top:16px" type="button">Browse files</button>
+              <input type="file" id="file-input" accept=".xlsx,.xls,.csv" hidden>
+            </div>
+            <div style="margin-top:20px">
+              <div class="card-title" style="margin-bottom:12px">Or paste a Google Sheets link</div>
+              <div style="display:flex;gap:8px">
+                <input class="form-input" id="sheet-url" placeholder="https://docs.google.com/spreadsheets/d/..." style="flex:1">
+                <button class="btn btn-primary" onclick="importFromLink()">Import</button>
+              </div>
+              <div class="form-error" id="sheet-error"></div>
+            </div>
+          </div>
+          <div class="card" id="upload-success" style="display:none;border-color:var(--green)">
+            <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+              <span style="font-size:28px">✅</span>
+              <div style="flex:1;min-width:200px">
+                <div class="card-title" id="upload-success-title">Spreadsheet received</div>
+                <div style="font-size:13px;color:var(--fg-muted);margin-top:2px" id="upload-success-sub"></div>
+              </div>
+              <button class="btn btn-primary" onclick="showCoachView('plans')">View Plan →</button>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-title" style="margin-bottom:12px">How it works</div>
+            <div style="display:flex;flex-direction:column;gap:12px">
+              <div class="step"><div class="step-num">1</div><div><div style="font-weight:600;font-size:13px">Upload your spreadsheet</div><div style="font-size:12px;color:var(--fg-muted)">We detect weeks, days, and workout types</div></div></div>
+              <div class="step"><div class="step-num">2</div><div><div style="font-weight:600;font-size:13px">Review &amp; customize</div><div style="font-size:12px;color:var(--fg-muted)">Edit workouts, add notes, adjust mileage targets</div></div></div>
+              <div class="step"><div class="step-num">3</div><div><div style="font-weight:600;font-size:13px">Assign to trainees</div><div style="font-size:12px;color:var(--fg-muted)">Set a start date and your trainees see their calendar right away</div></div></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="view" id="view-notifications">
+          <div class="page-header header-row">
+            <div>
+              <div class="page-title">Notifications</div>
+              <div class="page-subtitle" id="notif-subtitle"></div>
+            </div>
+            <button class="btn btn-secondary btn-sm" onclick="markAllRead()">Mark all read</button>
+          </div>
+          <div class="card" id="notif-list"></div>
+        </div>
+
+        <div class="view" id="view-trainee-detail">
+          <div class="page-header">
+            <div style="display:flex;align-items:center;gap:12px">
+              <button class="btn btn-ghost btn-sm" onclick="showCoachView('dashboard')">← Back</button>
+              <div class="trainee-avatar" style="width:40px;height:40px;font-size:15px" id="detail-avatar"></div>
+              <div>
+                <div class="page-title" id="detail-name"></div>
+                <div class="page-subtitle" id="detail-meta-info"></div>
+              </div>
+            </div>
+          </div>
+          <div class="grid-2" style="align-items:start">
+            <div class="card">
+              <div class="card-title" style="margin-bottom:12px">Recent Comments</div>
+              <div id="detail-comments-list"></div>
+              <div class="comment-input-row">
+                <textarea class="comment-input" rows="2" id="coach-reply-input"></textarea>
+                <button class="btn btn-primary btn-sm" style="align-self:flex-end" onclick="sendCoachReply()">Send</button>
+              </div>
+            </div>
+            <div class="card" style="margin-top:0">
+              <div class="card-title" style="margin-bottom:12px">This Week</div>
+              <div id="detail-week"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ===== TRAINEE VIEWS ===== -->
+      <div id="trainee-views" style="display:none">
+        <div class="view active" id="view-trainee-calendar">
+          <div class="page-header">
+            <div class="page-title">My Training Calendar</div>
+            <div class="page-subtitle" id="cal-subtitle"></div>
+          </div>
+          <div class="grid-2" style="align-items:start">
+            <div>
+              <div class="cal-header">
+                <div class="cal-nav">
+                  <button onclick="changeMonth(-1)" aria-label="Previous month">‹</button>
+                  <div class="cal-month" id="cal-month-label"></div>
+                  <button onclick="changeMonth(1)" aria-label="Next month">›</button>
+                </div>
+                <button class="btn btn-ghost btn-sm" onclick="goToday()">Today</button>
+              </div>
+              <div class="cal-grid" id="cal-grid"></div>
+            </div>
+            <div class="detail-panel" id="workout-detail"></div>
+          </div>
+        </div>
+
+        <div class="view" id="view-trainee-progress">
+          <div class="page-header">
+            <div class="page-title">My Progress</div>
+            <div class="page-subtitle" id="progress-subtitle"></div>
+          </div>
+          <div class="grid-3" style="margin-bottom:20px" id="progress-stats"></div>
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">Weekly Mileage</div>
+              <div style="font-size:11px;color:var(--fg-muted)">Solid = run · outline = weekly goal</div>
+            </div>
+            <svg viewBox="-24 0 544 130" style="width:100%;overflow:visible" role="img" aria-label="Weekly mileage chart" id="chart"></svg>
+          </div>
+        </div>
+
+        <div class="view" id="view-trainee-messages">
+          <div class="page-header"><div class="page-title">Messages</div></div>
+          <div class="card">
+            <div style="display:flex;flex-direction:column;gap:16px" id="message-list"></div>
+            <div class="comment-input-row" style="margin-top:16px;border-top:1px solid var(--border);padding-top:16px">
+              <textarea class="comment-input" rows="2" placeholder="Message your coach..." id="message-input"></textarea>
+              <button class="btn btn-primary btn-sm" style="align-self:flex-end" onclick="sendMessage()">Send</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <nav class="bottomnav" id="bottomnav"></nav>
+</div>
+
+<!-- MODALS -->
+<div class="modal-overlay" id="add-trainee-modal">
+  <div class="modal">
+    <div class="modal-title">Add New Trainee</div>
+    <div class="form-row"><label class="form-label" for="new-name">Name</label><input class="form-input" id="new-name" placeholder="Full name"></div>
+    <div class="form-row"><label class="form-label" for="new-email">Email</label><input class="form-input" id="new-email" type="email" placeholder="trainee@example.com"></div>
+    <div class="form-row"><label class="form-label" for="new-plan">Assign Plan</label><select class="form-input" id="new-plan"></select></div>
+    <div class="form-row"><label class="form-label" for="new-start">Start Date</label><input class="form-input" id="new-start" type="date"></div>
+    <div class="form-error" id="add-error"></div>
+    <div class="modal-actions">
+      <button class="btn btn-secondary" onclick="closeModal('add-trainee-modal')">Cancel</button>
+      <button class="btn btn-primary" onclick="addTrainee()">Add Trainee</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="assign-modal">
+  <div class="modal">
+    <div class="modal-title">Assign Plan to Trainee</div>
+    <div class="form-row"><label class="form-label" for="assign-trainee">Select Trainee</label><select class="form-input" id="assign-trainee"></select></div>
+    <div class="form-row"><label class="form-label" for="assign-plan">Plan</label><select class="form-input" id="assign-plan"></select></div>
+    <div class="form-row"><label class="form-label" for="assign-start">Start Date</label><input class="form-input" id="assign-start" type="date"></div>
+    <div class="modal-actions">
+      <button class="btn btn-secondary" onclick="closeModal('assign-modal')">Cancel</button>
+      <button class="btn btn-primary" onclick="assignPlan()">Assign Plan</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="reschedule-modal">
+  <div class="modal">
+    <div class="modal-title">Reschedule Workout</div>
+    <div style="font-size:13px;color:var(--fg-muted);margin-bottom:16px">Moving your workout? If another workout is already on that day, the two will swap. Your coach is notified automatically.</div>
+    <div class="form-row"><label class="form-label" for="move-date">Move to</label><input class="form-input" type="date" id="move-date"></div>
+    <div class="form-row"><label class="form-label" for="move-reason">Reason (optional)</label><textarea class="form-input" rows="2" id="move-reason" placeholder="Travel, family plans, feeling tired..."></textarea></div>
+    <div class="form-error" id="move-error"></div>
+    <div class="modal-actions">
+      <button class="btn btn-secondary" onclick="closeModal('reschedule-modal')">Cancel</button>
+      <button class="btn btn-primary" onclick="confirmReschedule()">Reschedule &amp; Notify Coach</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+// ================================================================
+// CONFIG
+// "Today" is pinned inside the sample plan so the demo always shows
+// week 9 of the Tokyo block. Set to null to use the real date.
+// ================================================================
+const DEMO_TODAY = '2026-01-07';
+const RACE = { name: 'Tokyo Marathon', date: '2026-03-01', goal: 'sub 3:20' };
+const PLAN = { name: 'Tokyo Marathon', start: '2025-11-10', totalWeeks: 16 };
+const PLAN_OPTIONS = ['Tokyo Marathon (16 weeks)', '5K Base Builder (8 weeks)', 'Half Marathon Prep (12 weeks)'];
+const STORE_KEY = 'fitcoach:v1';
+const COACH = { name: 'Sarah Chen', first: 'Sarah', initials: 'SC' };
+const AV_COLORS = [['#dbeafe','#1d4ed8'],['#dcfce7','#15803d'],['#faf5ff','#7c3aed'],['#fee2e2','#b91c1c'],['#fef3c7','#b45309'],['#e0f2fe','#0369a1']];
+
+// ---- Date helpers (all dates are 'YYYY-MM-DD', computed in UTC to avoid DST drift)
+const s2d = s => { const [y,m,d] = s.split('-').map(Number); return new Date(Date.UTC(y, m-1, d)); };
+const d2s = d => d.toISOString().slice(0,10);
+const addDays = (s, n) => { const d = s2d(s); d.setUTCDate(d.getUTCDate()+n); return d2s(d); };
+const daysBetween = (a, b) => Math.round((s2d(b) - s2d(a)) / 864e5);
+const fmt = (s, o) => s2d(s).toLocaleDateString('en-US', { timeZone: 'UTC', ...o });
+const fmtShort = s => fmt(s, { weekday: 'short', month: 'short', day: 'numeric' });
+const realToday = () => { const n = new Date(); return `${n.getFullYear()}-${String(n.getMonth()+1).padStart(2,'0')}-${String(n.getDate()).padStart(2,'0')}`; };
+const TODAY = DEMO_TODAY || realToday();
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const initials = name => name.trim().split(/\s+/).map(p => p[0]).slice(0,2).join('').toUpperCase();
+const avStyle = i => `background:${AV_COLORS[i % AV_COLORS.length][0]};color:${AV_COLORS[i % AV_COLORS.length][1]}`;
+
+function when(ts) {
+  if (!ts) return '';
+  const t = new Date(ts), diff = (Date.now() - t) / 1000;
+  if (diff >= 0 && diff < 60) return 'just now';
+  if (diff >= 0 && diff < 3600) return Math.floor(diff/60) + 'm ago';
+  if (diff >= 0 && diff < 86400) return Math.floor(diff/3600) + 'h ago';
+  return t.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+}
+
+// ================================================================
+// PLAN DATA (from the coach's spreadsheet)
+// days: Mon..Sun, each null (rest) or [title, miles, type?]
+// ================================================================
+const WEEKS = [
+  { phase:'Travel Base', goal:13, notes:'Try to get in 3-4 runs around 3-5 miles. Adjust to altitude!',
+    days:[null,['Ride + Strength',0,'Cross'],null,null,['3.3 mi easy',3.3],['5.3 mi easy',5.3],['5.3 mi easy',5.3]] },
+  { phase:'Travel Base', goal:20, notes:'Ideally get to 20 this week. Shorter runs are fine too.',
+    days:[null,['5 mi run',5],['8 mi hike',0,'Cross'],['6 mi easy',6],null,['7 mi easy',7],null] },
+  { phase:'Travel Base', goal:30, notes:'Adding strides this week: 6×30s. Travel days flexible.',
+    days:[null,['7 mi + strides',7],['6 mi + strides',6],null,['7 mi easy',7],['10 mi',10,'Long Run'],null] },
+  { phase:'Base Building', goal:35, notes:'First real workout! Intervals then cool down to 8 miles.',
+    days:[null,['5 mi easy',5],['8 mi tempo: 1/1/2/2/3/3/4/4 on/off',8],['7 mi easy',7],['5 mi easy',5],['10 mi easy',10,'Long Run'],null] },
+  { phase:'Base Building', goal:40, notes:'Try to start the 5×5 at 7:30 pace and work down.',
+    days:[['4 mi wu + 10×30s hills',7],null,['8 mi: 5×5min on/1min off',8],['5 mi easy',5],['14 mi long run',14],null,['5 mi easy',5]] },
+  { phase:'Base Building', goal:45, notes:'Start mile repeats at 7:15, work it down the last few.',
+    days:[['4 mi wu + 10×30s hills',8],null,['9 mi: 4×mi @ 7:15',9],['7 mi easy',7],['6 mi easy',6],['15 mi long run',15],null] },
+  { phase:'Base Building', goal:50, notes:'Holiday travel week. Keep it flexible.',
+    days:[['8 mi easy + strides',8],null,['Sick',0,'Sick'],['8 mi easy',8],['5 mi easy',5],['12 mi',12,'Long Run'],null] },
+  { phase:'Training Block #1', goal:45, notes:'Sorry meant to do this earlier. Feel free to adjust for travel!',
+    days:[['2 wu + 2×2mi @ HMP + cd to 8',8],null,['4 wu + 10×30s hills + cd to 7',7],['7 mi easy',7],['7 mi easy',7],['17 mi long run',17],null] },
+  { phase:'Training Block #1', goal:50, notes:'Travel coming up mid-month. Swap days as needed.',
+    days:[['8 mi + strides',8],null,['6×1k @ threshold',8],['8 mi easy',8],['6 mi easy',6],['18 mi progression',18,'Long Run'],null] },
+];
+
+const DETAILS = {
+  '8 mi tempo: 1/1/2/2/3/3/4/4 on/off': ['2 mi warm-up, then 1 min on/1 min off, 2/2, 3/3, 4/4 (minutes on/off). Cool down to 8 miles total.', 'First real workout of the block! You\'ve got this.'],
+  '4 mi wu + 10×30s hills': ['4 mile warm-up, then 10 × 30-second hill sprints with jog-down recovery. Cool down to finish the day\'s mileage.', 'Hills build power! Charge up with high knees.'],
+  '8 mi: 5×5min on/1min off': ['8 mi total: 2 mi warm-up, 5 × 5 min on / 1 min off. Start around 7:30 pace and work down if the last few reps feel good.', 'Start conservative and build into the workout.'],
+  '14 mi long run': ['Easy pace throughout. Focus on time on feet, not speed.', 'First long long run of the plan. You\'re ready!'],
+  '9 mi: 4×mi @ 7:15': ['9 mi total: 2 mi warm-up, 4 × 1 mile with 3 min jog between. Start at 7:15 and see if you can work it down the last few.', 'Mile repeats are a great marathon predictor. Trust the process!'],
+  '15 mi long run': ['Big long run! Easy effort the whole way. 15 miles is a milestone.', 'You\'ve been building to this. Easy effort the whole way!'],
+  '2 wu + 2×2mi @ HMP + cd to 8': ['2 mi warm-up, 2 × 2 miles at half-marathon pace with 3 min jog between, cool down to 8 miles total.'],
+  '4 wu + 10×30s hills + cd to 7': ['4 mi warm-up, 10 × 30-second hill sprints, cool down to 7 miles total.'],
+  '6×1k @ threshold': ['2 mi warm-up, 6 × 1 km at threshold effort with 2 min jog recovery, cool down to 8 miles total.', 'Smooth and controlled: threshold, not race pace.'],
+  '18 mi progression': ['Start easy and drop the pace every 6 miles, finishing the last 3–4 around marathon effort.', 'Longest run so far. Fuel every 45 minutes!'],
+};
+const TYPE_DESC = {
+  'Easy': 'Easy, conversational effort. Focus on relaxed form.',
+  'Long Run': 'Easy long run. Build aerobic base, no pace pressure.',
+  'Workout': 'Warm up and cool down easy around the main set.',
+  'Cross': 'Cross-training day. Keep the effort moderate.',
+  'Sick': 'Logged as a sick day. Rest up and get healthy.',
+};
+const TYPE_PILL = { 'Easy':'pill-green', 'Workout':'pill-blue', 'Long Run':'pill-purple', 'Cross':'pill-amber', 'Sick':'pill-gray' };
+const DOW = ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+
+function inferType(title, miles) {
+  if (/long run|progression/i.test(title) || miles >= 12) return 'Long Run';
+  if (/@|×|tempo|hill|threshold|on\/off/i.test(title)) return 'Workout';
+  return 'Easy';
+}
+
+// Every planned workout, keyed by its ORIGINAL date (the plan key)
+const WORKOUTS = {};
+WEEKS.forEach((w, wi) => {
+  w.start = addDays(PLAN.start, wi * 7);
+  w.days.forEach((d, di) => {
+    if (!d) return;
+    const [title, miles, t] = d;
+    const key = addDays(w.start, di);
+    const type = t || inferType(title, miles);
+    const det = DETAILS[title] || [];
+    WORKOUTS[key] = { key, week: wi, title, miles, type, desc: det[0] || TYPE_DESC[type], coachNote: det[1] || w.notes };
+  });
+});
+const isRun = w => w && w.type !== 'Sick' && w.type !== 'Cross';
+const currentWeekIdx = () => Math.floor(daysBetween(PLAN.start, TODAY) / 7);  // 0-based
+const daysToRace = () => daysBetween(TODAY, RACE.date);
+
+// ================================================================
+// STATE (persisted in localStorage)
+// ================================================================
+function seedState() {
+  const done = {};
+  Object.values(WORKOUTS).forEach(w => { if (w.key <= TODAY && w.type !== 'Sick') done[w.key] = true; });
+  const t = (date, hh) => `${date}T${hh}:00`;
+  return {
+    done,
+    overrides: {},                       // date -> plan key (or null) after reschedules
+    comments: { '2026-01-07': [{ who: 'trainee', text: 'Felt strong today! Hit all the reps at 7:00 pace. Ready for the long run Saturday.', ts: t('2026-01-07','15:10') }] },
+    messages: [
+      { who: 'coach',   text: 'Sorry meant to do this earlier. Feel free to adjust for travel and lmk how you are doing!! 🙌', ts: t('2026-01-04','09:00') },
+      { who: 'trainee', text: 'Thanks! I\'ll be traveling later this month, so I moved that week\'s long run to Thursday. Is that okay?', ts: t('2026-01-05','18:30') },
+      { who: 'coach',   text: 'That works perfectly! You\'re making great progress. The threshold session this week is going to be 🔥', ts: t('2026-01-07','12:00'), unread: true },
+    ],
+    trainees: [
+      { id: 'maeve', name: 'Maeve Absalom',    email: 'maeve@example.com', plan: 'Tokyo Marathon',     start: '2025-11-10', goal: null, last: '2 hours ago', status: 'On track',       color: 0 },
+      { id: 'marcus',  name: 'Marcus Jensen', email: 'marcus@example.com',  plan: '5K Base Builder',    start: '2025-12-08', goal: 30,   last: 'Yesterday',   status: 'Needs check-in', color: 1 },
+      { id: 'priya',   name: 'Priya Sharma',  email: 'priya@example.com',   plan: 'Half Marathon Prep', start: '2025-12-29', goal: 20,   last: '3 days ago',  status: 'On track',       color: 2 },
+    ],
+    notifs: [
+      { id: 1, trainee: 'maeve', action: `commented on ${fmtShort('2026-01-07')}: 6×1k @ threshold`, quote: 'Felt strong today! Hit all the reps at 7:00 pace.', ts: t('2026-01-07','15:10'), read: false },
+      { id: 2, trainee: 'priya',   action: 'rescheduled Thursday\'s run to Friday', ts: t('2026-01-07','12:05'), read: false },
+      { id: 3, trainee: 'priya',   action: 'commented on Tuesday\'s tempo run', quote: 'My knee was a bit sore. Should I rest tomorrow instead?', ts: t('2026-01-06','19:40'), read: false },
+      { id: 4, trainee: 'marcus',  action: 'completed the Week 4 long run', ts: t('2026-01-05','10:00'), read: true },
+    ],
+  };
+}
+let S;
+try { S = JSON.parse(localStorage.getItem(STORE_KEY)) || seedState(); } catch { S = seedState(); }
+function save() { try { localStorage.setItem(STORE_KEY, JSON.stringify(S)); } catch {} renderAll(); }
+function resetDemo() {
+  if (!confirm('Reset all demo data (comments, reschedules, trainees)?')) return;
+  S = seedState(); selectedDate = null; save(); toast('Demo data reset');
+}
+const traineeById = id => S.trainees.find(t => t.id === id);
+const maeve = () => traineeById('maeve');
+
+function scheduledKey(date) {
+  if (Object.prototype.hasOwnProperty.call(S.overrides, date)) return S.overrides[date];
+  return WORKOUTS[date] ? date : null;
+}
+const workoutOn = date => { const k = scheduledKey(date); return k ? WORKOUTS[k] : null; };
+
+function weekStats(wi) {
+  const start = addDays(PLAN.start, wi * 7);
+  let planned = 0, done = 0;
+  for (let i = 0; i < 7; i++) {
+    const w = workoutOn(addDays(start, i));
+    if (!isRun(w)) continue;
+    planned += w.miles;
+    if (S.done[w.key]) done += w.miles;
+  }
+  return { planned, done, goal: WEEKS[wi] ? WEEKS[wi].goal : 0, start };
+}
+
+function traineeWeek(t) {
+  const d = daysBetween(t.start, TODAY);
+  return d < 0 ? null : Math.floor(d / 7) + 1;
+}
+function traineeGoal(t) {
+  if (t.id === 'maeve') { const w = WEEKS[currentWeekIdx()]; return w ? w.goal : null; }
+  return t.goal;
+}
+
+function addNotif(trainee, action, quote) {
+  S.notifs.unshift({ id: Date.now(), trainee, action, quote, ts: new Date().toISOString(), read: false });
+}
+
+// ================================================================
+// NAVIGATION
+// ================================================================
+let role = 'coach', coachView = 'dashboard', traineeView = 'calendar', detailId = 'maeve';
+
+function switchRole(r) {
+  role = r;
+  document.getElementById('tab-coach').classList.toggle('active', r === 'coach');
+  document.getElementById('tab-trainee').classList.toggle('active', r === 'trainee');
+  document.getElementById('coach-sidebar').style.display = r === 'coach' ? '' : 'none';
+  document.getElementById('trainee-sidebar').style.display = r === 'trainee' ? '' : 'none';
+  document.getElementById('coach-views').style.display = r === 'coach' ? '' : 'none';
+  document.getElementById('trainee-views').style.display = r === 'trainee' ? '' : 'none';
+  document.getElementById('role-avatar').textContent = r === 'coach' ? COACH.initials : 'MA';
+  if (r === 'coach') showCoachView(coachView, detailId); else showTraineeView(traineeView);
+}
+
+function setActive(sidebarId, view) {
+  document.querySelectorAll(`#${sidebarId} .sidebar-item`).forEach(i => i.classList.toggle('active', i.dataset.view === view));
+  document.querySelectorAll(`#${sidebarId} .trainee-item[data-id]`).forEach(i => i.classList.toggle('active', view === 'trainee-detail' && i.dataset.id === detailId));
+  renderBottomNav();
+}
+
+function showCoachView(name, param) {
+  coachView = name;
+  if (param) detailId = param;
+  document.querySelectorAll('#coach-views .view').forEach(v => v.classList.toggle('active', v.id === 'view-' + name));
+  if (name === 'notifications') { S.notifs.forEach(n => n.read = true); save(); }
+  renderCoach();
+  setActive('coach-sidebar', name);
+  document.getElementById('content').scrollTop = 0;
+}
+
+function showTraineeView(name) {
+  traineeView = name;
+  document.querySelectorAll('#trainee-views .view').forEach(v => v.classList.toggle('active', v.id === 'view-trainee-' + name));
+  renderTrainee();
+  setActive('trainee-sidebar', name);
+  if (name === 'messages') {
+    const had = S.messages.some(m => m.who === 'coach' && m.unread);
+    if (had) { setTimeout(() => { S.messages.forEach(m => { if (m.who === 'coach') m.unread = false; }); save(); }, 1500); }
+  }
+  document.getElementById('content').scrollTop = 0;
+}
+
+function renderBottomNav() {
+  const items = role === 'coach'
+    ? [['dashboard','📊','Home'],['plans','📋','Plans'],['upload','⬆️','Import'],['notifications','🔔','Alerts','notifs']]
+    : [['calendar','📅','Calendar'],['progress','📈','Progress'],['messages','💬','Messages','messages']];
+  const cur = role === 'coach' ? coachView : traineeView;
+  const fn = role === 'coach' ? 'showCoachView' : 'showTraineeView';
+  document.getElementById('bottomnav').innerHTML = items.map(([v, ic, label, count]) =>
+    `<button class="${cur === v ? 'active' : ''}" onclick="${fn}('${v}')"><span class="icon">${ic}</span>${label}${count ? `<span class="badge" ${count==='messages'?'style="background:var(--green)"':''} data-count="${count}"></span>` : ''}</button>`).join('');
+  renderCounts();
+}
+
+function renderCounts() {
+  const unreadNotifs = S.notifs.filter(n => !n.read).length;
+  const unreadMsgs = S.messages.filter(m => m.who === 'coach' && m.unread).length;
+  document.querySelectorAll('[data-count="notifs"]').forEach(b => b.textContent = unreadNotifs || '');
+  document.querySelectorAll('[data-count="messages"]').forEach(b => b.textContent = unreadMsgs || '');
+}
+
+// ================================================================
+// COACH RENDERING
+// ================================================================
+function renderCoach() {
+  renderSidebarTrainees();
+  if (coachView === 'dashboard') renderDashboard();
+  if (coachView === 'plans') renderWeeks();
+  if (coachView === 'notifications') renderNotifications();
+  if (coachView === 'trainee-detail') renderTraineeDetail();
+  renderCounts();
+}
+
+function traineeStatusLine(t) {
+  const wk = traineeWeek(t), goal = traineeGoal(t);
+  if (!wk) return `Starts ${fmt(t.start, { month: 'short', day: 'numeric' })}`;
+  return `Week ${wk}` + (goal ? ` · ${goal} mi goal` : '');
+}
+
+function renderSidebarTrainees() {
+  document.getElementById('sidebar-trainees').innerHTML = S.trainees.map(t => {
+    const unread = S.notifs.filter(n => n.trainee === t.id && !n.read).length;
+    return `<div class="trainee-item" data-id="${t.id}" onclick="showCoachView('trainee-detail','${t.id}')">
+      <div class="trainee-avatar" style="${avStyle(t.color)}">${esc(initials(t.name))}</div>
+      <div><div class="trainee-name">${esc(t.name)}</div><div class="trainee-status">${esc(traineeStatusLine(t))}</div></div>
+      ${unread ? `<span class="badge">${unread}</span>` : ''}</div>`;
+  }).join('');
+}
+
+function renderDashboard() {
+  const h = new Date().getHours();
+  document.getElementById('greeting').textContent = `Good ${h < 12 ? 'morning' : h < 18 ? 'afternoon' : 'evening'}, ${COACH.first} 👋`;
+  const unread = S.notifs.filter(n => !n.read).length;
+  const assigned = S.trainees.filter(t => t.plan).length;
+  const dtr = daysToRace();
+  document.getElementById('dash-subtitle').textContent = `${S.trainees.length} active trainees · ${unread} unread notification${unread === 1 ? '' : 's'}`;
+  document.getElementById('overview-grid').innerHTML = `
+    <div class="stat-tile"><div class="stat-value">${S.trainees.length}</div><div class="stat-label">Active trainees</div></div>
+    <div class="stat-tile"><div class="stat-value">${assigned}</div><div class="stat-label">Plans assigned</div></div>
+    <div class="stat-tile"><div class="stat-value">${unread}</div><div class="stat-label">Unread notifications</div></div>
+    <div class="stat-tile"><div class="stat-value">${Math.max(0, Math.floor(dtr / 7))}</div><div class="stat-label">Weeks to Tokyo</div>
+      <div class="stat-delta warn">${dtr} days · ${fmt(RACE.date, { month: 'short', day: 'numeric', year: 'numeric' })}</div></div>`;
+  const statusPill = s => `<span class="pill ${s === 'On track' ? 'pill-green' : s === 'Invited' ? 'pill-gray' : 'pill-amber'}">${esc(s)}</span>`;
+  const weekPills = ['pill-blue','pill-green','pill-purple','pill-amber'];
+  document.getElementById('trainee-table').innerHTML = S.trainees.map((t, i) => {
+    const wk = traineeWeek(t);
+    return `<tr>
+      <td><div style="display:flex;align-items:center;gap:8px">
+        <div class="trainee-avatar" style="${avStyle(t.color)}">${esc(initials(t.name))}</div>
+        <div><div style="font-weight:600">${esc(t.name)}</div><div style="font-size:11px;color:var(--fg-muted)">${esc(t.email)}</div></div></div></td>
+      <td>${esc(t.plan || '—')}</td>
+      <td>${wk ? `<span class="pill ${weekPills[i % 4]}">Week ${wk}</span>` : `<span class="pill pill-gray">Starts ${fmt(t.start, { month: 'short', day: 'numeric' })}</span>`}</td>
+      <td>${esc(t.last)}</td>
+      <td>${statusPill(t.status)}</td>
+      <td><button class="btn btn-ghost btn-sm" onclick="showCoachView('trainee-detail','${t.id}')">View →</button></td></tr>`;
+  }).join('');
+  document.getElementById('recent-activity').innerHTML = S.notifs.slice(0, 3).map(notifHtml).join('') || '<div class="empty">No activity yet.</div>';
+}
+
+function notifHtml(n) {
+  const t = traineeById(n.trainee);
+  return `<div class="notif-item"><div class="notif-dot${n.read ? ' read' : ''}"></div><div style="flex:1;min-width:0">
+    <div class="notif-text"${n.read ? ' style="color:var(--fg-muted)"' : ''}><strong>${esc(t ? t.name : 'Trainee')}</strong> ${esc(n.action)}</div>
+    ${n.quote ? `<div class="notif-quote">"${esc(n.quote)}"</div>` : ''}
+    <div class="notif-time">${when(n.ts)}</div></div></div>`;
+}
+
+function renderNotifications() {
+  const unread = S.notifs.filter(n => !n.read).length;
+  document.getElementById('notif-subtitle').textContent = unread ? `${unread} unread` : 'All caught up';
+  document.getElementById('notif-list').innerHTML = S.notifs.map(notifHtml).join('') || '<div class="empty">No notifications.</div>';
+}
+function markAllRead() { S.notifs.forEach(n => n.read = true); save(); }
+
+function renderWeeks() {
+  const cw = currentWeekIdx();
+  const t = maeve();
+  document.getElementById('plans-subtitle').textContent = `${t ? t.name + ' · ' : ''}${PLAN.name} · ${PLAN.totalWeeks} weeks (weeks 1–${WEEKS.length} loaded)`;
+  const c = document.getElementById('weeks-container');
+  const openState = {};
+  c.querySelectorAll('.week-block').forEach((b, i) => openState[i] = b.querySelector('.week-days').style.display !== 'none');
+  c.innerHTML = WEEKS.map((w, i) => {
+    const open = i in openState ? openState[i] : i === cw;
+    const st = weekStats(i);
+    const cells = DOW.map((dn, j) => {
+      const date = addDays(w.start, j), wo = workoutOn(date);
+      return `<div class="day-cell"><div class="day-name">${dn} ${fmt(date, { day: 'numeric' })}</div>
+        <div class="day-workout${wo ? '' : ' rest'}">${wo ? esc(wo.title) : 'Rest'}${wo && S.done[wo.key] ? ' <span class="cal-check">✓</span>' : ''}</div>
+        ${wo && wo.miles ? `<span class="day-miles">${wo.miles} mi</span>` : ''}</div>`;
+    }).join('');
+    return `<div class="week-block${i === cw ? ' current' : ''}">
+      <div class="week-header" onclick="toggleWeek(this)">
+        <span class="week-chevron${open ? ' open' : ''}">›</span>
+        <span class="week-label">Week ${i + 1} · ${fmt(w.start, { month: 'short', day: 'numeric' })}${i === cw ? ' · this week' : ''}</span>
+        <span class="pill pill-blue">${esc(w.phase)}</span>
+        <span class="week-miles">${+st.planned.toFixed(1)} mi planned · ${w.goal} mi goal</span>
+      </div>
+      <div class="week-days" style="display:${open ? 'grid' : 'none'}">${cells}</div>
+      <div class="week-note" style="display:${open ? 'block' : 'none'}">📝 ${esc(w.notes)}</div></div>`;
+  }).join('');
+}
+function toggleWeek(header) {
+  const days = header.nextElementSibling, note = days.nextElementSibling;
+  const open = days.style.display !== 'none';
+  days.style.display = open ? 'none' : 'grid';
+  note.style.display = open ? 'none' : 'block';
+  header.querySelector('.week-chevron').classList.toggle('open', !open);
+}
+
+function renderTraineeDetail() {
+  const t = traineeById(detailId);
+  if (!t) return;
+  const av = document.getElementById('detail-avatar');
+  av.textContent = initials(t.name);
+  av.setAttribute('style', `width:40px;height:40px;font-size:15px;${avStyle(t.color)}`);
+  document.getElementById('detail-name').textContent = t.name;
+  const wk = traineeWeek(t), goal = traineeGoal(t);
+  document.getElementById('detail-meta-info').textContent = [t.plan, wk ? `Week ${wk}` : `Starts ${fmt(t.start, { month: 'short', day: 'numeric' })}`, goal ? `${goal} mi goal this week` : null].filter(Boolean).join(' · ');
+  document.getElementById('coach-reply-input').placeholder = `Reply to ${t.name.split(' ')[0]}...`;
+
+  const list = document.getElementById('detail-comments-list');
+  const weekEl = document.getElementById('detail-week');
+  if (t.id !== 'maeve') {
+    const q = S.notifs.filter(n => n.trainee === t.id && n.quote);
+    list.innerHTML = q.map(n => commentHtml(t.name, initials(t.name), avStyle(t.color), n.quote, n.ts, n.action)).join('') || '<div class="empty">No comments yet.</div>';
+    weekEl.innerHTML = `<div class="empty">This trainee's plan hasn't been imported yet. Import a spreadsheet to see their weekly schedule here.</div>`;
+    return;
+  }
+  // Maeve: real plan + comments
+  const items = [];
+  Object.entries(S.comments).forEach(([key, arr]) => arr.forEach(c => items.push({ ...c, key })));
+  S.messages.forEach(m => items.push({ ...m, key: null }));
+  items.sort((a, b) => new Date(b.ts) - new Date(a.ts));
+  list.innerHTML = items.slice(0, 6).map(c => {
+    const on = c.key ? `on ${fmtShort(c.key)}: ${WORKOUTS[c.key].title}` : 'in messages';
+    return c.who === 'coach'
+      ? commentHtml(`${COACH.first} (you)`, COACH.initials, 'background:#fef3c7;color:#d97706', c.text, c.ts, on)
+      : commentHtml(t.name, initials(t.name), avStyle(t.color), c.text, c.ts, on);
+  }).join('') || '<div class="empty">No comments yet.</div>';
+
+  const cw = currentWeekIdx();
+  if (!WEEKS[cw]) { weekEl.innerHTML = '<div class="empty">No plan week loaded for this date.</div>'; return; }
+  const st = weekStats(cw);
+  const rows = DOW.map((dn, j) => {
+    const date = addDays(st.start, j), wo = workoutOn(date), done = wo && S.done[wo.key];
+    return `<div${wo ? '' : ' style="color:var(--fg-subtle)"'}>${done ? '✅' : '🗓'} <strong>${dn}</strong> · ${wo ? esc(wo.title) : 'Rest'}${date === TODAY ? ' <span class="pill pill-blue">today</span>' : ''}</div>`;
+  }).join('');
+  weekEl.innerHTML = `<div style="font-size:13px;color:var(--fg-muted);line-height:1.9">${rows}</div>
+    <div style="margin-top:12px;display:flex;gap:8px">
+      ${statBox(+st.done.toFixed(1), 'mi done', 'var(--accent)')}
+      ${statBox(+Math.max(0, st.planned - st.done).toFixed(1), 'mi left', 'var(--fg)')}
+      ${statBox(st.goal, 'mi goal', 'var(--green)')}</div>`;
+}
+const statBox = (v, l, c) => `<div style="text-align:center;flex:1;padding:10px;background:var(--surface-2);border-radius:8px"><div style="font-size:18px;font-weight:700;color:${c}">${v}</div><div style="font-size:11px;color:var(--fg-muted)">${l}</div></div>`;
+function commentHtml(name, ini, style, text, ts, ctx) {
+  return `<div class="comment"><div class="trainee-avatar" style="${style};width:28px;height:28px;font-size:11px">${esc(ini)}</div>
+    <div class="comment-body"><div class="comment-name">${esc(name)} <span class="comment-time">${when(ts)}${ctx ? ' · ' + esc(ctx) : ''}</span></div>
+    <div class="comment-text">${esc(text)}</div></div></div>`;
+}
+
+function sendCoachReply() {
+  const inp = document.getElementById('coach-reply-input');
+  const text = inp.value.trim();
+  if (!text) return;
+  const t = traineeById(detailId);
+  inp.value = '';
+  if (t.id === 'maeve') {
+    S.messages.push({ who: 'coach', text, ts: new Date().toISOString(), unread: true });
+    save();
+    toast(`Sent to ${t.name}. They'll see it in Messages.`);
+  } else {
+    toast(`Messaging ${t.name} will be available once their plan is set up`);
+  }
+}
+
+// Add / assign
+function fillPlanSelect(id) { document.getElementById(id).innerHTML = PLAN_OPTIONS.map(p => `<option>${esc(p)}</option>`).join(''); }
+function openAddTrainee() {
+  fillPlanSelect('new-plan');
+  ['new-name','new-email'].forEach(id => document.getElementById(id).value = '');
+  document.getElementById('new-start').value = nextMonday();
+  document.getElementById('add-error').textContent = '';
+  openModal('add-trainee-modal');
+  setTimeout(() => document.getElementById('new-name').focus(), 50);
+}
+function nextMonday() { const dow = (s2d(TODAY).getUTCDay() + 6) % 7; return addDays(TODAY, 7 - dow); }
+function addTrainee() {
+  const name = document.getElementById('new-name').value.trim();
+  const email = document.getElementById('new-email').value.trim();
+  const plan = document.getElementById('new-plan').value.replace(/\s*\(.*\)$/, '');
+  const start = document.getElementById('new-start').value;
+  const err = document.getElementById('add-error');
+  if (!name) return err.textContent = 'Please enter a name.';
+  if (!/^\S+@\S+\.\S+$/.test(email)) return err.textContent = 'Please enter a valid email.';
+  if (!start) return err.textContent = 'Please pick a start date.';
+  S.trainees.push({ id: 't' + Date.now(), name, email, plan, start, goal: null, last: 'Invited just now', status: 'Invited', color: S.trainees.length });
+  closeModal('add-trainee-modal');
+  save();
+  toast(`${name} added with ${plan}`);
+}
+function openAssign() {
+  document.getElementById('assign-trainee').innerHTML = S.trainees.map(t => `<option value="${t.id}">${esc(t.name)}</option>`).join('');
+  fillPlanSelect('assign-plan');
+  document.getElementById('assign-start').value = nextMonday();
+  openModal('assign-modal');
+}
+function assignPlan() {
+  const t = traineeById(document.getElementById('assign-trainee').value);
+  const start = document.getElementById('assign-start').value;
+  if (!t || !start) return;
+  if (t.id === 'maeve') { closeModal('assign-modal'); return toast('Maeve is already on this plan. Changing her start date isn\'t supported in the demo.'); }
+  t.plan = document.getElementById('assign-plan').value.replace(/\s*\(.*\)$/, '');
+  t.start = start;
+  closeModal('assign-modal');
+  save();
+  toast(`${t.plan} assigned to ${t.name}, starting ${fmt(start, { month: 'short', day: 'numeric' })}`);
+}
+
+// Import (UI only for now; parsing is the next development step)
+function showImportResult(title) {
+  const count = Object.keys(WORKOUTS).length;
+  document.getElementById('upload-success-title').textContent = title;
+  document.getElementById('upload-success-sub').textContent = `Automatic parsing is coming soon. For now the plan already loaded (${WEEKS.length} weeks · ${count} workouts) is shown.`;
+  document.getElementById('upload-success').style.display = 'block';
+}
+function importFromLink() {
+  const v = document.getElementById('sheet-url').value.trim();
+  const err = document.getElementById('sheet-error');
+  if (!/^https:\/\/docs\.google\.com\/spreadsheets\//.test(v)) { err.textContent = 'Paste a link that starts with https://docs.google.com/spreadsheets/'; return; }
+  err.textContent = '';
+  showImportResult('Google Sheet received');
+}
+document.getElementById('file-input').addEventListener('change', e => { const f = e.target.files[0]; if (f) showImportResult(`Received ${f.name}`); });
+const zone = document.getElementById('upload-zone');
+zone.addEventListener('dragover', e => { e.preventDefault(); zone.classList.add('drag'); });
+zone.addEventListener('dragleave', () => zone.classList.remove('drag'));
+zone.addEventListener('drop', e => { e.preventDefault(); zone.classList.remove('drag'); const f = e.dataTransfer.files[0]; if (f) showImportResult(`Received ${f.name}`); });
+
+// ================================================================
+// TRAINEE RENDERING
+// ================================================================
+let calYear = s2d(TODAY).getUTCFullYear(), calMonth = s2d(TODAY).getUTCMonth();
+let selectedDate = null;
+const MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+
+function renderTrainee() {
+  renderGoal();
+  if (traineeView === 'calendar') { renderCal(); renderDetail(); }
+  if (traineeView === 'progress') renderProgress();
+  if (traineeView === 'messages') renderMessages();
+  renderCounts();
+}
+
+function renderGoal() {
+  const cw = currentWeekIdx() + 1;
+  const pct = Math.min(100, Math.max(0, Math.round(daysBetween(PLAN.start, TODAY) / (PLAN.totalWeeks * 7) * 100)));
+  document.getElementById('goal-race').textContent = RACE.name;
+  document.getElementById('goal-date').textContent = `${fmt(RACE.date, { month: 'short', day: 'numeric', year: 'numeric' })} · ${RACE.goal}`;
+  document.getElementById('goal-bar').style.width = pct + '%';
+  document.getElementById('goal-progress').textContent = `Week ${cw} of ${PLAN.totalWeeks} · ${pct}% complete`;
+  document.getElementById('cal-subtitle').textContent = `${RACE.name} · Week ${cw} of ${PLAN.totalWeeks}`;
+}
+
+function changeMonth(d) {
+  calMonth += d;
+  if (calMonth > 11) { calMonth = 0; calYear++; } else if (calMonth < 0) { calMonth = 11; calYear--; }
+  renderCal();
+}
+function goToday() { calYear = s2d(TODAY).getUTCFullYear(); calMonth = s2d(TODAY).getUTCMonth(); selectDate(TODAY); }
+
+function renderCal() {
+  document.getElementById('cal-month-label').textContent = `${MONTHS[calMonth]} ${calYear}`;
+  const first = new Date(Date.UTC(calYear, calMonth, 1)).getUTCDay();
+  const n = new Date(Date.UTC(calYear, calMonth + 1, 0)).getUTCDate();
+  let html = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].map(d => `<div class="cal-dow">${d}</div>`).join('');
+  for (let i = 0; i < first; i++) html += '<div class="cal-day blank"></div>';
+  for (let d = 1; d <= n; d++) {
+    const date = `${calYear}-${String(calMonth + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+    const wo = workoutOn(date);
+    const cls = ['cal-day', wo && wo.type !== 'Sick' ? 'has-workout' : 'rest-day', date === TODAY ? 'today' : '', date === selectedDate ? 'selected' : ''].join(' ');
+    const moved = wo && wo.key !== date;
+    html += `<div class="${cls}" onclick="selectDate('${date}')">
+      <div class="cal-day-num"><span>${d}</span>${wo && S.done[wo.key] ? '<span class="cal-check">✓</span>' : moved ? '<span title="Rescheduled">↔</span>' : ''}</div>
+      ${wo ? `<div class="cal-day-label">${esc(wo.title.split(':')[0])}</div>${wo.miles ? `<div class="cal-day-mi">${wo.miles} mi</div>` : ''}`
+           : `<div class="cal-day-label">Rest</div>`}</div>`;
+  }
+  document.getElementById('cal-grid').innerHTML = html;
+}
+
+function selectDate(date) { selectedDate = date; renderCal(); renderDetail(); }
+
+function renderDetail() {
+  const el = document.getElementById('workout-detail');
+  if (!selectedDate) {
+    el.innerHTML = `<div class="detail-date">Select a day to see your workout</div><div class="detail-title">—</div>
+      <div class="detail-desc">Tap any day on the calendar to see your workout, leave a comment, or reschedule.</div>`;
+    return;
+  }
+  const wo = workoutOn(selectedDate);
+  const dateLabel = fmt(selectedDate, { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' });
+  if (!wo) {
+    el.innerHTML = `<div class="detail-date">${dateLabel}</div><div class="detail-title">Rest Day</div>
+      <div class="detail-desc">Recovery is part of training! Use this day to stretch, foam roll, or just relax.</div>`;
+    return;
+  }
+  const done = !!S.done[wo.key];
+  const moved = wo.key !== selectedDate ? `<span class="meta-chip">↔ moved from ${fmtShort(wo.key)}</span>` : '';
+  const comments = (S.comments[wo.key] || []).map(c => c.who === 'coach'
+    ? commentHtml(`${COACH.first} (Coach)`, COACH.initials, 'background:#fef3c7;color:#d97706', c.text, c.ts)
+    : commentHtml('Me', 'MA', avStyle(0), c.text, c.ts)).join('');
+  el.innerHTML = `<div class="detail-date">${dateLabel} · Week ${wo.week + 1}</div>
+    <div class="detail-title">${esc(wo.title)}</div>
+    <div class="detail-desc">${esc(wo.desc)}</div>
+    <div class="detail-meta"><span class="pill ${TYPE_PILL[wo.type] || 'pill-blue'}">${wo.type === 'Cross' ? 'Cross-training' : wo.type}</span>
+      ${wo.miles ? `<span class="meta-chip">🏃 ${wo.miles} miles</span>` : ''}${moved}</div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <button class="btn btn-secondary btn-sm" onclick="openReschedule()">📅 Reschedule</button>
+      <button class="btn ${done ? 'btn-success' : 'btn-secondary'} btn-sm" onclick="toggleDone()">${done ? '✅ Completed' : '☐ Mark Complete'}</button>
+    </div>
+    <div class="reschedule-hint">💡 Life gets in the way. Feel free to swap days; your coach will be notified.</div>
+    <div class="comments-section">
+      <div style="font-size:13px;font-weight:600;margin-bottom:10px">Comments</div>
+      ${commentHtml(`${COACH.first} (Coach)`, COACH.initials, 'background:#fef3c7;color:#d97706', wo.coachNote, null, 'plan note')}
+      ${comments}
+      <div class="comment-input-row">
+        <textarea class="comment-input" rows="2" placeholder="Leave a comment for your coach..." id="trainee-comment-input"></textarea>
+        <button class="btn btn-primary btn-sm" style="align-self:flex-end" onclick="sendTraineeComment()">Send</button>
+      </div>
+    </div>`;
+}
+
+function toggleDone() {
+  const wo = workoutOn(selectedDate);
+  if (!wo) return;
+  if (S.done[wo.key]) delete S.done[wo.key];
+  else { S.done[wo.key] = true; addNotif('maeve', `completed ${fmtShort(selectedDate)}: ${wo.title}`); maeve().last = 'Just now'; }
+  save();
+}
+
+function sendTraineeComment() {
+  const inp = document.getElementById('trainee-comment-input');
+  const text = inp.value.trim();
+  const wo = workoutOn(selectedDate);
+  if (!text || !wo) return;
+  (S.comments[wo.key] = S.comments[wo.key] || []).push({ who: 'trainee', text, ts: new Date().toISOString() });
+  addNotif('maeve', `commented on ${fmtShort(selectedDate)}: ${wo.title}`, text);
+  maeve().last = 'Just now';
+  save();
+  toast('Comment sent to your coach');
+}
+
+function openReschedule() {
+  document.getElementById('move-date').value = selectedDate;
+  document.getElementById('move-reason').value = '';
+  document.getElementById('move-error').textContent = '';
+  openModal('reschedule-modal');
+}
+function confirmReschedule() {
+  const target = document.getElementById('move-date').value;
+  const reason = document.getElementById('move-reason').value.trim();
+  const err = document.getElementById('move-error');
+  if (!target) return err.textContent = 'Pick a date.';
+  if (target === selectedDate) return err.textContent = 'Pick a different day.';
+  const k1 = scheduledKey(selectedDate), k2 = scheduledKey(target);
+  const w1 = WORKOUTS[k1], w2 = k2 ? WORKOUTS[k2] : null;
+  S.overrides[target] = k1;
+  S.overrides[selectedDate] = k2;
+  addNotif('maeve', `moved ${w1.title} from ${fmtShort(selectedDate)} to ${fmtShort(target)}` + (w2 ? ` (swapped with ${w2.title})` : ''), reason || undefined);
+  maeve().last = 'Just now';
+  closeModal('reschedule-modal');
+  selectedDate = target;
+  const t = s2d(target); calYear = t.getUTCFullYear(); calMonth = t.getUTCMonth();
+  save();
+  toast('Rescheduled. Your coach has been notified.');
+}
+
+function renderProgress() {
+  const cw = Math.min(currentWeekIdx(), WEEKS.length - 1);
+  const stats = WEEKS.slice(0, cw + 1).map((_, i) => weekStats(i));
+  const total = stats.reduce((s, w) => s + w.done, 0);
+  const dtr = daysToRace();
+  document.getElementById('progress-subtitle').textContent = `${RACE.name} · ${PLAN.totalWeeks} weeks total`;
+  document.getElementById('progress-stats').innerHTML = `
+    <div class="stat-tile"><div class="stat-value">${cw}</div><div class="stat-label">Weeks completed</div><div class="stat-delta up">Week ${cw + 1} in progress</div></div>
+    <div class="stat-tile"><div class="stat-value">${Math.round(total)}</div><div class="stat-label">Total miles run</div><div class="stat-delta up">↑ ${+stats[cw].done.toFixed(1)} this week</div></div>
+    <div class="stat-tile"><div class="stat-value">${Math.max(0, Math.floor(dtr / 7))}</div><div class="stat-label">Weeks until race</div><div class="stat-delta warn">${dtr} days · ${fmt(RACE.date, { month: 'short', day: 'numeric', year: 'numeric' })}</div></div>`;
+  const k = 1.6, base = 100, barW = 38, gap = 16, x0 = 4;
+  let svg = `<defs><linearGradient id="barGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="var(--accent)" stop-opacity=".9"/><stop offset="100%" stop-color="var(--accent)" stop-opacity=".45"/></linearGradient></defs>`;
+  [10, 30, 50].forEach(v => { const y = base - v * k; svg += `<line x1="0" y1="${y}" x2="500" y2="${y}" stroke="var(--border)"/><text x="-6" y="${y + 3}" text-anchor="end" font-size="10" fill="var(--fg-muted)">${v}</text>`; });
+  stats.forEach((s, i) => {
+    const x = x0 + i * (barW + gap), hD = s.done * k, hG = s.goal * k, cur = i === cw;
+    svg += `<rect x="${x}" y="${base - hG}" width="${barW}" height="${hG}" rx="4" fill="none" stroke="var(--fg-subtle)" stroke-dasharray="3 3"/>`;
+    svg += `<rect x="${x}" y="${base - hD}" width="${barW}" height="${hD}" rx="4" fill="${cur ? 'var(--accent)' : 'url(#barGrad)'}"><title>Week ${i + 1}: ${+s.done.toFixed(1)} of ${s.goal} mi</title></rect>`;
+    svg += `<text x="${x + barW / 2}" y="${base - Math.max(hD, hG) - 4}" text-anchor="middle" font-size="10" fill="var(--accent)" font-weight="600">${Math.round(s.done)}${cur ? '/' + s.goal : ''}</text>`;
+    svg += `<text x="${x + barW / 2}" y="${base + 16}" text-anchor="middle" font-size="10" fill="var(--fg-muted)"${cur ? ' font-weight="700"' : ''}>W${i + 1}</text>`;
+  });
+  document.getElementById('chart').innerHTML = svg;
+}
+
+function renderMessages() {
+  document.getElementById('message-list').innerHTML = S.messages.map(m => {
+    const mine = m.who === 'trainee';
+    return `<div class="comment"${mine ? ' style="flex-direction:row-reverse"' : ''}>
+      <div class="trainee-avatar" style="${mine ? avStyle(0) : 'background:#fef3c7;color:#d97706'};width:36px;height:36px;font-size:14px">${mine ? 'MA' : COACH.initials}</div>
+      <div class="comment-body"${mine ? ' style="text-align:right"' : ''}>
+        <div class="comment-name">${mine ? 'Me' : `${COACH.first} (Coach)`} <span class="comment-time">${when(m.ts)}${m.unread ? ' · new' : ''}</span></div>
+        <div class="comment-text bubble${mine ? ' mine' : m.unread ? ' unread' : ''}">${esc(m.text)}</div></div></div>`;
+  }).join('');
+}
+function sendMessage() {
+  const inp = document.getElementById('message-input');
+  const text = inp.value.trim();
+  if (!text) return;
+  S.messages.push({ who: 'trainee', text, ts: new Date().toISOString() });
+  addNotif('maeve', 'sent you a message', text);
+  maeve().last = 'Just now';
+  inp.value = '';
+  save();
+}
+
+// ================================================================
+// SHARED
+// ================================================================
+function openModal(id) { document.getElementById(id).classList.add('open'); }
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+document.querySelectorAll('.modal-overlay').forEach(m => m.addEventListener('click', e => { if (e.target === m) m.classList.remove('open'); }));
+document.addEventListener('keydown', e => { if (e.key === 'Escape') document.querySelectorAll('.modal-overlay.open').forEach(m => m.classList.remove('open')); });
+
+let toastTimer;
+function toast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('show'), 2600);
+}
+
+function renderAll() { if (role === 'coach') renderCoach(); else renderTrainee(); renderBottomNav(); }
+
+// Re-render when another tab changes the data
+window.addEventListener('storage', e => { if (e.key === STORE_KEY) { try { S = JSON.parse(e.newValue) || seedState(); } catch {} renderAll(); } });
+
+// Installable app (works offline once loaded)
+if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
+  window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+}
+
+switchRole('coach');
+</script>
+</body>
+</html>
