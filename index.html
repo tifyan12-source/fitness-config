@@ -41,7 +41,7 @@
 html, body { height: 100%; font-family: 'Inter', system-ui, sans-serif; background: var(--bg); color: var(--fg); font-size: 14px; line-height: 1.5; }
 button { font-family: inherit; }
 
-.app { display: flex; flex-direction: column; height: 100%; overflow: hidden; padding-top: env(safe-area-inset-top, 0px); }
+.app { display: none; flex-direction: column; height: 100%; overflow: hidden; padding-top: env(safe-area-inset-top, 0px); }
 
 .topnav {
   display: flex; align-items: center; gap: 12px;
@@ -217,6 +217,30 @@ tr:hover td { background: var(--surface-2); }
 .toast.show { opacity: 1; transform: translate(-50%, 0); }
 
 .bottomnav { display: none; }
+.auth-screen { min-height: 100%; display: flex; align-items: center; justify-content: center; padding: 24px; background: var(--bg); }
+.auth-card { width: 100%; max-width: 420px; }
+.auth-brand { text-align: center; margin-bottom: 24px; }
+.auth-brand .logo { font-size: 26px; }
+.auth-role { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 14px; }
+.auth-role button { padding: 10px; border: 1px solid var(--border); background: var(--surface-2); color: var(--fg-muted); border-radius: var(--radius-sm); cursor: pointer; font-weight: 600; }
+.auth-role button.active { color: var(--accent); border-color: var(--accent); background: var(--accent-light); }
+.auth-toggle { color: var(--accent); background: none; border: 0; cursor: pointer; font: inherit; }
+.profile-menu { position: relative; margin-left: auto; }
+.profile-menu-panel { display: none; position: absolute; z-index: 30; right: 0; top: 42px; min-width: 190px; padding: 8px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow-md); }
+.profile-menu-panel.open { display: block; }
+.profile-menu-panel button { display: block; width: 100%; padding: 8px; text-align: left; border: 0; border-radius: var(--radius-sm); background: transparent; color: var(--fg); cursor: pointer; }
+.profile-menu-panel button:hover { background: var(--surface-2); }
+.network-list { display: flex; flex-direction: column; gap: 16px; }
+.network-coach { padding: 16px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface-2); }
+.network-trainees { display: grid; grid-template-columns: repeat(auto-fit,minmax(150px,1fr)); gap: 10px; margin: 12px 0 0 24px; }
+.network-person { padding: 12px; border: 1px solid var(--border); background: var(--surface); border-radius: var(--radius-sm); }
+.social-layout { display: grid; grid-template-columns: minmax(180px, 250px) minmax(0,1fr); gap: 16px; align-items: start; }
+.friend-row { display: flex; gap: 8px; align-items: center; padding: 8px; border-radius: var(--radius-sm); cursor: pointer; }
+.friend-row.active, .friend-row:hover { background: var(--accent-light); }
+.social-feed { display: flex; flex-direction: column; gap: 12px; }
+.social-post { padding: 14px; border: 1px solid var(--border); border-radius: var(--radius); }
+.social-post-header { display: flex; justify-content: space-between; gap: 8px; font-size: 12px; color: var(--fg-muted); margin-bottom: 6px; }
+.status-banner { padding: 10px 12px; margin-bottom: 12px; border-radius: var(--radius-sm); background: var(--amber-light); color: var(--amber); font-size: 12px; }
 
 @media (max-width: 700px) {
   .sidebar { display: none !important; }
@@ -235,6 +259,8 @@ tr:hover td { background: var(--surface-2); }
   .logo { font-size: 16px; }
   .topnav { gap: 8px; }
   .detail-panel { position: static; margin-top: 16px; }
+  .social-layout { grid-template-columns: 1fr; }
+  .network-trainees { margin-left: 12px; }
   .toast { bottom: calc(80px + env(safe-area-inset-bottom,0px)); }
 }
 @media (max-width: 480px) {
@@ -244,14 +270,33 @@ tr:hover td { background: var(--surface-2); }
 </style>
 </head>
 <body>
+<section class="auth-screen" id="auth-screen">
+  <div class="card auth-card">
+    <div class="auth-brand"><div class="logo">Fit<span>Coach</span></div><div class="page-subtitle">Training, accountability, together.</div></div>
+    <div class="status-banner">Sign in to your account. Your role and training relationships are tied to your account.</div>
+    <form id="auth-form">
+      <div id="signup-fields" style="display:none">
+        <div class="form-row"><label class="form-label" for="auth-name">Name</label><input class="form-input" id="auth-name" autocomplete="name"></div>
+        <div class="form-row">
+          <label class="form-label">Create profile</label>
+          <div class="auth-role"><button type="button" class="active" data-signup-role="coach">Coach</button><button type="button" data-signup-role="trainee">Trainee</button></div>
+        </div>
+      </div>
+      <div class="form-row"><label class="form-label" for="auth-email">Email</label><input class="form-input" id="auth-email" type="email" autocomplete="email" required></div>
+      <div class="form-row"><label class="form-label" for="auth-password">Password</label><input class="form-input" id="auth-password" type="password" autocomplete="current-password" minlength="6" required></div>
+      <div class="form-error" id="auth-error" role="alert"></div>
+      <button class="btn btn-primary" id="auth-submit" type="submit" style="width:100%;justify-content:center;margin-top:8px">Sign in</button>
+    </form>
+    <div style="text-align:center;margin-top:16px;font-size:13px;color:var(--fg-muted)"><span id="auth-switch-prompt">New here?</span> <button class="auth-toggle" id="auth-switch" type="button">Create an account</button></div>
+  </div>
+</section>
 <div class="app">
   <nav class="topnav">
     <div class="logo">Fit<span>Coach</span></div>
-    <div class="nav-tabs">
-      <button class="nav-tab active" onclick="switchRole('coach')" id="tab-coach">Coach</button>
-      <button class="nav-tab" onclick="switchRole('trainee')" id="tab-trainee">Trainee</button>
+    <div class="profile-menu">
+      <button class="btn btn-secondary btn-sm" onclick="toggleProfileMenu()" id="profile-menu-button">Account ▾</button>
+      <div class="profile-menu-panel" id="profile-menu-panel"></div>
     </div>
-    <div class="avatar" id="role-avatar">SC</div>
   </nav>
 
   <div class="main">
@@ -263,6 +308,8 @@ tr:hover td { background: var(--surface-2); }
         <div class="sidebar-item" data-view="plans" onclick="showCoachView('plans')"><span class="icon">📋</span> Plans</div>
         <div class="sidebar-item" data-view="upload" onclick="showCoachView('upload')"><span class="icon">⬆️</span> Import Spreadsheet</div>
         <div class="sidebar-item" data-view="notifications" onclick="showCoachView('notifications')"><span class="icon">🔔</span> Notifications <span class="badge" data-count="notifs"></span></div>
+        <div class="sidebar-item" data-view="network" onclick="showCoachView('network')"><span class="icon">🕸️</span> My Network</div>
+        <div class="sidebar-item" data-view="social" onclick="showCoachView('social')"><span class="icon">💬</span> Community</div>
       </div>
       <div class="sidebar-section">
         <div class="sidebar-label">Trainees</div>
@@ -278,12 +325,13 @@ tr:hover td { background: var(--surface-2); }
         <div class="sidebar-item" data-view="calendar" onclick="showTraineeView('calendar')"><span class="icon">📅</span> Calendar</div>
         <div class="sidebar-item" data-view="progress" onclick="showTraineeView('progress')"><span class="icon">📈</span> Progress</div>
         <div class="sidebar-item" data-view="messages" onclick="showTraineeView('messages')"><span class="icon">💬</span> Messages <span class="badge" style="background:var(--green)" data-count="messages"></span></div>
+        <div class="sidebar-item" data-view="social" onclick="showTraineeView('social')"><span class="icon">👥</span> Community</div>
       </div>
       <div class="sidebar-section">
         <div class="sidebar-label">My Coach</div>
         <div class="trainee-item">
-          <div class="trainee-avatar" style="background:#fef3c7;color:#d97706">SC</div>
-          <div><div class="trainee-name">Sarah Chen</div><div class="trainee-status">Your Coach</div></div>
+          <div class="trainee-avatar" style="background:#fef3c7;color:#d97706" id="trainee-coach-avatar">?</div>
+          <div><div class="trainee-name" id="trainee-coach-name">Not paired yet</div><div class="trainee-status">Your Coach</div></div>
         </div>
       </div>
       <div class="sidebar-section">
@@ -390,6 +438,17 @@ tr:hover td { background: var(--surface-2); }
               <div class="page-title">Notifications</div>
               <div class="page-subtitle" id="notif-subtitle"></div>
             </div>
+
+            <div class="view" id="view-network">
+              <div class="page-header header-row"><div><div class="page-title">Coach network</div><div class="page-subtitle">Your trainees and their connection to you</div></div><button class="btn btn-primary btn-sm" onclick="openAddTrainee()">+ Invite trainee</button></div>
+              <div id="coach-invites"></div><div class="card"><div id="network-graph" class="network-list"></div></div>
+            </div>
+            <div class="view" id="view-social">
+              <div class="page-header"><div class="page-title">Community</div><div class="page-subtitle">Connect with friends, message, and comment on workouts</div></div>
+              <div class="social-layout"><div class="card" style="margin:0"><div class="card-title" style="margin-bottom:10px">Friends</div><div class="form-row"><label class="form-label" for="friend-email">Add by email</label><div style="display:flex;gap:6px"><input class="form-input" id="friend-email" type="email" placeholder="friend@example.com"><button class="btn btn-secondary btn-sm" onclick="sendFriendRequest()">Add</button></div></div><div id="friend-list"></div><div class="card-title" style="font-size:13px;margin:12px 0 6px">Friend requests</div><div id="friend-requests"></div></div>
+              <div class="card" style="margin:0"><div class="card-header"><div class="card-title" id="social-chat-title">Choose a friend to message</div></div><div id="social-chat" class="social-feed"></div><div class="comment-input-row"><textarea class="comment-input" id="social-message-input" rows="2" placeholder="Write a message..." disabled></textarea><button class="btn btn-primary btn-sm" onclick="sendSocialMessage()" id="social-send" disabled>Send</button></div></div></div>
+              <div class="card"><div class="card-header"><div class="card-title">Workout conversations</div><div class="page-subtitle">Comments are visible only to you and your coach</div></div><div id="social-workouts" class="social-feed"></div></div>
+            </div>
             <button class="btn btn-secondary btn-sm" onclick="markAllRead()">Mark all read</button>
           </div>
           <div class="card" id="notif-list"></div>
@@ -424,12 +483,19 @@ tr:hover td { background: var(--surface-2); }
       </div>
 
       <!-- ===== TRAINEE VIEWS ===== -->
+      <div id="trainee-onboarding" style="display:none">
+        <div class="page-header"><div class="page-title">Connect with a coach</div><div class="page-subtitle">Accept a coach invitation to access your assigned training plan.</div></div>
+        <div id="relationship-invites"></div>
+      </div>
       <div id="trainee-views" style="display:none">
         <div class="view active" id="view-trainee-calendar">
           <div class="page-header">
             <div class="page-title">My Training Calendar</div>
             <div class="page-subtitle" id="cal-subtitle"></div>
           </div>
+          <div id="trainee-extra-invites"></div>
+          <div id="plan-calendar-unavailable" class="card" style="display:none"></div>
+          <div id="plan-calendar-content">
           <div class="grid-2" style="align-items:start">
             <div>
               <div class="cal-header">
@@ -444,6 +510,7 @@ tr:hover td { background: var(--surface-2); }
             </div>
             <div class="detail-panel" id="workout-detail"></div>
           </div>
+          </div>
         </div>
 
         <div class="view" id="view-trainee-progress">
@@ -451,6 +518,8 @@ tr:hover td { background: var(--surface-2); }
             <div class="page-title">My Progress</div>
             <div class="page-subtitle" id="progress-subtitle"></div>
           </div>
+          <div id="plan-progress-unavailable" class="card" style="display:none"></div>
+          <div id="plan-progress-content">
           <div class="grid-3" style="margin-bottom:20px" id="progress-stats"></div>
           <div class="card">
             <div class="card-header">
@@ -458,6 +527,7 @@ tr:hover td { background: var(--surface-2); }
               <div style="font-size:11px;color:var(--fg-muted)">Solid = run · outline = weekly goal</div>
             </div>
             <svg viewBox="-24 0 544 130" style="width:100%;overflow:visible" role="img" aria-label="Weekly mileage chart" id="chart"></svg>
+          </div>
           </div>
         </div>
 
@@ -481,15 +551,16 @@ tr:hover td { background: var(--surface-2); }
 <!-- MODALS -->
 <div class="modal-overlay" id="add-trainee-modal">
   <div class="modal">
-    <div class="modal-title">Add New Trainee</div>
+    <div class="modal-title">Invite a Trainee</div>
     <div class="form-row"><label class="form-label" for="new-name">Name</label><input class="form-input" id="new-name" placeholder="Full name"></div>
     <div class="form-row"><label class="form-label" for="new-email">Email</label><input class="form-input" id="new-email" type="email" placeholder="trainee@example.com"></div>
     <div class="form-row"><label class="form-label" for="new-plan">Assign Plan</label><select class="form-input" id="new-plan"></select></div>
     <div class="form-row"><label class="form-label" for="new-start">Start Date</label><input class="form-input" id="new-start" type="date"></div>
+    <div class="form-row"><label class="form-label" for="new-invite-note">Invitation note</label><input class="form-input" id="new-invite-note" placeholder="Optional message"></div>
     <div class="form-error" id="add-error"></div>
     <div class="modal-actions">
       <button class="btn btn-secondary" onclick="closeModal('add-trainee-modal')">Cancel</button>
-      <button class="btn btn-primary" onclick="addTrainee()">Add Trainee</button>
+      <button class="btn btn-primary" onclick="addTrainee()">Send Invitation</button>
     </div>
   </div>
 </div>
@@ -533,8 +604,8 @@ const DEMO_TODAY = '2026-01-07';
 const RACE = { name: 'Tokyo Marathon', date: '2026-03-01', goal: 'sub 3:20' };
 const PLAN = { name: 'Tokyo Marathon', start: '2025-11-10', totalWeeks: 16 };
 const PLAN_OPTIONS = ['Tokyo Marathon (16 weeks)', '5K Base Builder (8 weeks)', 'Half Marathon Prep (12 weeks)'];
-const STORE_KEY = 'fitcoach:v1';
-const COACH = { name: 'Sarah Chen', first: 'Sarah', initials: 'SC' };
+let STORE_KEY = 'fitcoach:v1';
+let COACH = { name: 'Sarah Chen', first: 'Sarah', initials: 'SC' };
 const AV_COLORS = [['#dbeafe','#1d4ed8'],['#dcfce7','#15803d'],['#faf5ff','#7c3aed'],['#fee2e2','#b91c1c'],['#fef3c7','#b45309'],['#e0f2fe','#0369a1']];
 
 // ---- Date helpers (all dates are 'YYYY-MM-DD', computed in UTC to avoid DST drift)
@@ -662,11 +733,19 @@ let S;
 try { S = JSON.parse(localStorage.getItem(STORE_KEY)) || seedState(); } catch { S = seedState(); }
 function save() { try { localStorage.setItem(STORE_KEY, JSON.stringify(S)); } catch {} renderAll(); }
 function resetDemo() {
-  if (!confirm('Reset all demo data (comments, reschedules, trainees)?')) return;
-  S = seedState(); selectedDate = null; save(); toast('Demo data reset');
+  if (!confirm('Reset this profile’s local workout demo data?')) return;
+  const profiles = S.trainees;
+  S = seedState();
+  S.trainees = profiles;
+  S.comments = {};
+  S.messages = [];
+  S.notifs = [];
+  S.overrides = {};
+  selectedDate = null; save(); toast('Local workout data reset');
 }
 const traineeById = id => S.trainees.find(t => t.id === id);
-const maeve = () => traineeById('maeve');
+let currentTraineeId = 'maeve';
+const maeve = () => traineeById(currentTraineeId);
 
 function scheduledKey(date) {
   if (Object.prototype.hasOwnProperty.call(S.overrides, date)) return S.overrides[date];
@@ -691,7 +770,7 @@ function traineeWeek(t) {
   return d < 0 ? null : Math.floor(d / 7) + 1;
 }
 function traineeGoal(t) {
-  if (t.id === 'maeve') { const w = WEEKS[currentWeekIdx()]; return w ? w.goal : null; }
+  if (t.id === currentTraineeId) { const w = WEEKS[currentWeekIdx()]; return w ? w.goal : null; }
   return t.goal;
 }
 
@@ -703,17 +782,19 @@ function addNotif(trainee, action, quote) {
 // NAVIGATION
 // ================================================================
 let role = 'coach', coachView = 'dashboard', traineeView = 'calendar', detailId = 'maeve';
+let traineeHasCoach = true, traineePlanMatchesDemo = true;
 
 function switchRole(r) {
   role = r;
-  document.getElementById('tab-coach').classList.toggle('active', r === 'coach');
-  document.getElementById('tab-trainee').classList.toggle('active', r === 'trainee');
   document.getElementById('coach-sidebar').style.display = r === 'coach' ? '' : 'none';
-  document.getElementById('trainee-sidebar').style.display = r === 'trainee' ? '' : 'none';
+  document.getElementById('trainee-sidebar').style.display = r === 'trainee' && traineeHasCoach ? '' : 'none';
   document.getElementById('coach-views').style.display = r === 'coach' ? '' : 'none';
-  document.getElementById('trainee-views').style.display = r === 'trainee' ? '' : 'none';
-  document.getElementById('role-avatar').textContent = r === 'coach' ? COACH.initials : 'MA';
-  if (r === 'coach') showCoachView(coachView, detailId); else showTraineeView(traineeView);
+  document.getElementById('trainee-views').style.display = r === 'trainee' && traineeHasCoach ? '' : 'none';
+  document.getElementById('trainee-onboarding').style.display = r === 'trainee' && !traineeHasCoach ? '' : 'none';
+  if (r === 'coach') showCoachView(coachView, detailId);
+  else if (traineeHasCoach) showTraineeView(traineeView);
+  else if (window.renderInvites) window.renderInvites();
+  if (r === 'trainee') applyTraineePlanVisibility();
 }
 
 function setActive(sidebarId, view) {
@@ -733,6 +814,7 @@ function showCoachView(name, param) {
 }
 
 function showTraineeView(name) {
+  if (name === 'progress' && !traineePlanMatchesDemo) name = 'calendar';
   traineeView = name;
   document.querySelectorAll('#trainee-views .view').forEach(v => v.classList.toggle('active', v.id === 'view-trainee-' + name));
   renderTrainee();
@@ -746,8 +828,8 @@ function showTraineeView(name) {
 
 function renderBottomNav() {
   const items = role === 'coach'
-    ? [['dashboard','📊','Home'],['plans','📋','Plans'],['upload','⬆️','Import'],['notifications','🔔','Alerts','notifs']]
-    : [['calendar','📅','Calendar'],['progress','📈','Progress'],['messages','💬','Messages','messages']];
+    ? [['dashboard','📊','Home'],['plans','📋','Plans'],['network','🕸️','Network'],['social','👥','Community'],['notifications','🔔','Alerts','notifs']]
+    : [['calendar','📅','Calendar'],...(traineePlanMatchesDemo ? [['progress','📈','Progress']] : []),['messages','💬','Messages','messages'],['social','👥','Community']];
   const cur = role === 'coach' ? coachView : traineeView;
   const fn = role === 'coach' ? 'showCoachView' : 'showTraineeView';
   document.getElementById('bottomnav').innerHTML = items.map(([v, ic, label, count]) =>
@@ -771,6 +853,8 @@ function renderCoach() {
   if (coachView === 'plans') renderWeeks();
   if (coachView === 'notifications') renderNotifications();
   if (coachView === 'trainee-detail') renderTraineeDetail();
+  if (coachView === 'network') renderNetworkGraph();
+  if (coachView === 'social') renderSocial();
   renderCounts();
 }
 
@@ -883,10 +967,16 @@ function renderTraineeDetail() {
 
   const list = document.getElementById('detail-comments-list');
   const weekEl = document.getElementById('detail-week');
-  if (t.id !== 'maeve') {
+  if (t.id !== currentTraineeId) {
     const q = S.notifs.filter(n => n.trainee === t.id && n.quote);
     list.innerHTML = q.map(n => commentHtml(t.name, initials(t.name), avStyle(t.color), n.quote, n.ts, n.action)).join('') || '<div class="empty">No comments yet.</div>';
-    weekEl.innerHTML = `<div class="empty">This trainee's plan hasn't been imported yet. Import a spreadsheet to see their weekly schedule here.</div>`;
+    const cw = currentWeekIdx();
+    weekEl.innerHTML = t.plan === PLAN.name && WEEKS[cw]
+      ? `<div style="font-size:13px;color:var(--fg-muted);line-height:1.9">${DOW.map((day, i) => {
+          const date = addDays(WEEKS[cw].start, i), workout = workoutOn(date);
+          return `<div>🗓 <strong>${day}</strong> · ${workout ? esc(workout.title) : 'Rest'}</div>`;
+        }).join('')}</div><div class="page-subtitle" style="margin-top:8px">${esc(PLAN.name)} · Week ${cw + 1}</div>`
+      : `<div class="empty">No workout schedule is available for ${esc(t.plan || 'this trainee')} in this prototype.</div>`;
     return;
   }
   // Maeve: real plan + comments
@@ -920,6 +1010,19 @@ function commentHtml(name, ini, style, text, ts, ctx) {
     <div class="comment-body"><div class="comment-name">${esc(name)} <span class="comment-time">${when(ts)}${ctx ? ' · ' + esc(ctx) : ''}</span></div>
     <div class="comment-text">${esc(text)}</div></div></div>`;
 }
+function applyTraineePlanVisibility() {
+  const available = traineeHasCoach && traineePlanMatchesDemo;
+  document.getElementById('plan-calendar-content').style.display = available ? '' : 'none';
+  document.getElementById('plan-progress-content').style.display = available ? '' : 'none';
+  document.getElementById('plan-calendar-unavailable').style.display = available ? 'none' : '';
+  document.getElementById('plan-progress-unavailable').style.display = available ? 'none' : '';
+  const message = traineeHasCoach
+    ? `<div class="card-title">Assigned plan: ${esc(S.trainees[0]?.plan || 'not set')}</div><div class="page-subtitle">This prototype currently includes the Tokyo Marathon sample plan only. Your coach’s assigned plan details will appear here once connected.</div>`
+    : '<div class="card-title">Connect with a coach first</div><div class="page-subtitle">Your training calendar and progress are available after you accept a coach invitation.</div>';
+  document.getElementById('plan-calendar-unavailable').innerHTML = message;
+  document.getElementById('plan-progress-unavailable').innerHTML = message;
+  document.querySelectorAll('#trainee-sidebar [data-view="progress"]').forEach(item => { item.style.display = traineePlanMatchesDemo ? '' : 'none'; });
+}
 
 function sendCoachReply() {
   const inp = document.getElementById('coach-reply-input');
@@ -927,7 +1030,7 @@ function sendCoachReply() {
   if (!text) return;
   const t = traineeById(detailId);
   inp.value = '';
-  if (t.id === 'maeve') {
+  if (t.id === currentTraineeId) {
     S.messages.push({ who: 'coach', text, ts: new Date().toISOString(), unread: true });
     save();
     toast(`Sent to ${t.name}. They'll see it in Messages.`);
@@ -940,7 +1043,7 @@ function sendCoachReply() {
 function fillPlanSelect(id) { document.getElementById(id).innerHTML = PLAN_OPTIONS.map(p => `<option>${esc(p)}</option>`).join(''); }
 function openAddTrainee() {
   fillPlanSelect('new-plan');
-  ['new-name','new-email'].forEach(id => document.getElementById(id).value = '');
+  ['new-name','new-email','new-invite-note'].forEach(id => document.getElementById(id).value = '');
   document.getElementById('new-start').value = nextMonday();
   document.getElementById('add-error').textContent = '';
   openModal('add-trainee-modal');
@@ -971,7 +1074,7 @@ function assignPlan() {
   const t = traineeById(document.getElementById('assign-trainee').value);
   const start = document.getElementById('assign-start').value;
   if (!t || !start) return;
-  if (t.id === 'maeve') { closeModal('assign-modal'); return toast('Maeve is already on this plan. Changing her start date isn\'t supported in the demo.'); }
+  if (t.id === currentTraineeId) { closeModal('assign-modal'); return toast('You cannot assign a plan to your own profile.'); }
   t.plan = document.getElementById('assign-plan').value.replace(/\s*\(.*\)$/, '');
   t.start = start;
   closeModal('assign-modal');
@@ -1096,7 +1199,12 @@ function toggleDone() {
   const wo = workoutOn(selectedDate);
   if (!wo) return;
   if (S.done[wo.key]) delete S.done[wo.key];
-  else { S.done[wo.key] = true; addNotif('maeve', `completed ${fmtShort(selectedDate)}: ${wo.title}`); maeve().last = 'Just now'; }
+  else {
+    S.done[wo.key] = true;
+    addNotif(currentTraineeId, `completed ${fmtShort(selectedDate)}: ${wo.title}`);
+    if (maeve()) maeve().last = 'Just now';
+    if (window.fitCoachCloud) window.fitCoachCloud.publishWorkout(wo.title, selectedDate);
+  }
   save();
 }
 
@@ -1106,8 +1214,8 @@ function sendTraineeComment() {
   const wo = workoutOn(selectedDate);
   if (!text || !wo) return;
   (S.comments[wo.key] = S.comments[wo.key] || []).push({ who: 'trainee', text, ts: new Date().toISOString() });
-  addNotif('maeve', `commented on ${fmtShort(selectedDate)}: ${wo.title}`, text);
-  maeve().last = 'Just now';
+  addNotif(currentTraineeId, `commented on ${fmtShort(selectedDate)}: ${wo.title}`, text);
+  if (maeve()) maeve().last = 'Just now';
   save();
   toast('Comment sent to your coach');
 }
@@ -1128,8 +1236,8 @@ function confirmReschedule() {
   const w1 = WORKOUTS[k1], w2 = k2 ? WORKOUTS[k2] : null;
   S.overrides[target] = k1;
   S.overrides[selectedDate] = k2;
-  addNotif('maeve', `moved ${w1.title} from ${fmtShort(selectedDate)} to ${fmtShort(target)}` + (w2 ? ` (swapped with ${w2.title})` : ''), reason || undefined);
-  maeve().last = 'Just now';
+  addNotif(currentTraineeId, `moved ${w1.title} from ${fmtShort(selectedDate)} to ${fmtShort(target)}` + (w2 ? ` (swapped with ${w2.title})` : ''), reason || undefined);
+  if (maeve()) maeve().last = 'Just now';
   closeModal('reschedule-modal');
   selectedDate = target;
   const t = s2d(target); calYear = t.getUTCFullYear(); calMonth = t.getUTCMonth();
@@ -1175,8 +1283,8 @@ function sendMessage() {
   const text = inp.value.trim();
   if (!text) return;
   S.messages.push({ who: 'trainee', text, ts: new Date().toISOString() });
-  addNotif('maeve', 'sent you a message', text);
-  maeve().last = 'Just now';
+  addNotif(currentTraineeId, 'sent you a message', text);
+  if (maeve()) maeve().last = 'Just now';
   inp.value = '';
   save();
 }
@@ -1206,7 +1314,40 @@ if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
   window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
 }
 
-switchRole('coach');
+window.fitCoachApp = {
+  setIdentity(profile, activeRole, connections, coachProfile) {
+    STORE_KEY = `fitcoach:v1:${profile.uid}:${activeRole}`;
+    try {
+      const stored = localStorage.getItem(STORE_KEY);
+      if (stored) S = JSON.parse(stored);
+      else {
+        S = seedState();
+        S.done = {}; S.overrides = {}; S.comments = {}; S.messages = []; S.trainees = []; S.notifs = [];
+      }
+    } catch { S = seedState(); S.trainees = []; }
+    COACH = coachProfile ? { name: coachProfile.name, first: coachProfile.name.split(/\s+/)[0], initials: initials(coachProfile.name) }
+      : { name: profile.name, first: profile.name.split(/\s+/)[0], initials: initials(profile.name) };
+    currentTraineeId = profile.uid;
+    if (activeRole === 'coach') {
+      traineePlanMatchesDemo = true;
+      S.trainees = connections.map((p, i) => ({ id: p.uid, name: p.traineeName || p.name, email: p.traineeEmail || p.email, plan: p.plan || '', start: p.start || TODAY, goal: null, last: 'New connection', status: p.status || 'On track', color: i }));
+      detailId = S.trainees[0] ? S.trainees[0].id : '';
+    } else {
+      S.trainees = [{ id: profile.uid, name: profile.name, email: profile.email, plan: profile.plan || PLAN.name, start: profile.start || PLAN.start, goal: null, last: 'Just now', status: 'On track', color: 0 }];
+      detailId = profile.uid;
+      traineeHasCoach = !!coachProfile;
+      traineePlanMatchesDemo = traineeHasCoach && profile.plan === PLAN.name;
+      const avatar = document.getElementById('trainee-coach-avatar');
+      const coachName = document.getElementById('trainee-coach-name');
+      avatar.textContent = coachProfile ? initials(coachProfile.name) : '?';
+      coachName.textContent = coachProfile ? coachProfile.name : 'No coach connected';
+    }
+    save();
+  },
+  showApp(activeRole) { document.querySelector('.app').style.display = 'flex'; document.getElementById('auth-screen').style.display = 'none'; switchRole(activeRole); },
+  hideApp() { document.querySelector('.app').style.display = 'none'; document.getElementById('auth-screen').style.display = 'flex'; }
+};
 </script>
+<script type="module" src="firebase.js"></script>
 </body>
 </html>
