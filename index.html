@@ -374,6 +374,7 @@ tr:hover td { background: var(--surface-2); }
         <div class="sidebar-item" data-view="notifications" onclick="showCoachView('notifications')"><span class="icon">🔔</span> Notifications <span class="badge" data-count="notifs"></span></div>
         <div class="sidebar-item" data-view="network" onclick="showCoachView('network')"><span class="icon">🕸️</span> My Network</div>
         <div class="sidebar-item" data-view="social" onclick="showCoachView('social')"><span class="icon">💬</span> Community</div>
+        <div class="sidebar-item" data-view="coachprofile" onclick="showCoachView('coachprofile')"><span class="icon">🪪</span> My Profile</div>
       </div>
       <div class="sidebar-section">
         <div class="sidebar-label">Trainees</div>
@@ -512,8 +513,63 @@ tr:hover td { background: var(--surface-2); }
               <div class="page-header header-row"><div><div class="page-title">Coach network</div><div class="page-subtitle">Your trainees and their connection to you</div></div><button class="btn btn-primary btn-sm" onclick="openAddTrainee()">+ Invite trainee</button></div>
               <div id="coach-invites"></div><div class="card"><div id="network-graph" class="network-list"></div></div>
             </div>
-            <div class="view" id="view-social">
-              <div class="page-header"><div class="page-title">Community</div><div class="page-subtitle">Connect with friends, message, and comment on workouts</div></div>
+            <!-- COACH PUBLIC PROFILE -->
+        <div class="view" id="view-coachprofile">
+          <div class="page-header header-row">
+            <div><div class="page-title">My Coach Profile</div><div class="page-subtitle">This is what athletes see when searching for a coach</div></div>
+            <div style="display:flex;gap:8px">
+              <button class="btn btn-secondary btn-sm" onclick="previewCoachProfile()">Preview</button>
+              <button class="btn btn-primary btn-sm" onclick="saveCoachProfile()">Save &amp; Publish</button>
+            </div>
+          </div>
+
+          <!-- Live preview card -->
+          <div id="coach-profile-preview" style="margin-bottom:20px;display:none"></div>
+
+          <div class="card" style="margin-bottom:16px">
+            <div class="card-title" style="margin-bottom:16px">Basic info</div>
+            <div class="form-row">
+              <label class="form-label">Display name</label>
+              <input class="form-input" id="cp-name" placeholder="Your full name">
+            </div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+              <div class="form-row">
+                <label class="form-label">Location</label>
+                <input class="form-input" id="cp-location" placeholder="City, State">
+              </div>
+              <div class="form-row">
+                <label class="form-label">Years coaching</label>
+                <input class="form-input" id="cp-years" type="number" min="0" max="50" placeholder="e.g. 5">
+              </div>
+            </div>
+            <div class="form-row">
+              <label class="form-label">Availability</label>
+              <select class="form-input" id="cp-availability">
+                <option value="open">Open — accepting new athletes</option>
+                <option value="limited">Limited spots</option>
+                <option value="full">Full — not accepting athletes</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="card" style="margin-bottom:16px">
+            <div class="card-title" style="margin-bottom:12px">Bio</div>
+            <div class="page-subtitle" style="margin-bottom:10px">Tell athletes about your background, coaching philosophy, and who you work best with.</div>
+            <textarea class="form-input" id="cp-bio" rows="5" placeholder="e.g. Former competitive marathoner with 8 years of coaching experience. I specialize in helping athletes break through time barriers with data-driven training plans..."></textarea>
+          </div>
+
+          <div class="card">
+            <div class="card-title" style="margin-bottom:12px">Specialties</div>
+            <div class="page-subtitle" style="margin-bottom:12px">Select all that apply — athletes filter by these.</div>
+            <div style="display:flex;flex-wrap:wrap;gap:8px" id="cp-specs">
+              ${['Marathon','Half Marathon','5K / 10K','Trail Running','Triathlon','Beginners','Speed & Track','Injury Recovery','Masters Athletes','Strength & Conditioning','Ultramarathon','Youth Athletes'].map(s =>
+                `<button type="button" class="spec-tag" onclick="toggleCoachSpec(this)">${s}</button>`).join('')}
+            </div>
+          </div>
+        </div>
+
+        <div class="view" id="view-social">
+          <div class="page-header"><div class="page-title">Community</div><div class="page-subtitle">Connect with friends, message, and comment on workouts</div></div>
               <div class="social-layout"><div class="card" style="margin:0"><div class="card-title" style="margin-bottom:10px">Friends</div><div class="form-row"><label class="form-label" for="friend-email">Add by email</label><div style="display:flex;gap:6px"><input class="form-input" id="friend-email" type="email" placeholder="friend@example.com"><button class="btn btn-secondary btn-sm" onclick="sendFriendRequest()">Add</button></div></div><div id="friend-list"></div><div class="card-title" style="font-size:13px;margin:12px 0 6px">Friend requests</div><div id="friend-requests"></div></div>
               <div class="card" style="margin:0"><div class="card-header"><div class="card-title" id="social-chat-title">Choose a friend to message</div></div><div id="social-chat" class="social-feed"></div><div class="comment-input-row"><textarea class="comment-input" id="social-message-input" rows="2" placeholder="Write a message..." disabled></textarea><button class="btn btn-primary btn-sm" onclick="sendSocialMessage()" id="social-send" disabled>Send</button></div></div></div>
               <div class="card"><div class="card-header"><div class="card-title">Workout conversations</div><div class="page-subtitle">Comments are visible only to you and your coach</div></div><div id="social-workouts" class="social-feed"></div></div>
@@ -1119,6 +1175,7 @@ function renderCoach() {
   if (coachView === 'trainee-detail') renderTraineeDetail();
   if (coachView === 'network') renderNetworkGraph();
   if (coachView === 'social') renderSocial();
+  if (coachView === 'coachprofile') renderCoachProfileForm();
   renderCounts();
 }
 
@@ -1782,6 +1839,11 @@ window.fitCoachApp = {
     STORE_KEY = `fitcoach:v1:${profile.uid}:${activeRole}`;
     // Always sync nav button to the current profile
     updateNavProfile(profile.name, activeRole);
+    // Pre-fill coach profile form name from account profile
+    if (activeRole === 'coach') {
+      const nameEl = document.getElementById('cp-name');
+      if (nameEl && !nameEl.value) nameEl.value = profile.name || '';
+    }
     try {
       const stored = localStorage.getItem(STORE_KEY);
       if (stored) S = JSON.parse(stored);
@@ -2270,6 +2332,127 @@ document.addEventListener('DOMContentLoaded', function() {
 // ======================================================
 // DEMO MODE — no Firebase required
 // ======================================================
+// ================================================================
+// COACH PUBLIC PROFILE
+// ================================================================
+let _coachProfile = null; // saved profile; null = not yet published
+
+function renderCoachProfileForm() {
+  if (!_coachProfile) return; // form is static HTML; no dynamic render needed on first open
+  // Re-populate form from saved profile
+  const p = _coachProfile;
+  document.getElementById('cp-name').value = p.name || '';
+  document.getElementById('cp-location').value = p.location || '';
+  document.getElementById('cp-years').value = p.years || '';
+  document.getElementById('cp-bio').value = p.bio || '';
+  document.getElementById('cp-availability').value = p.availability || 'open';
+  document.querySelectorAll('#cp-specs .spec-tag').forEach(btn => {
+    btn.classList.toggle('selected', (p.specs || []).includes(btn.textContent));
+  });
+}
+
+function toggleCoachSpec(btn) { btn.classList.toggle('selected'); }
+
+function getCoachProfileFromForm() {
+  return {
+    name: document.getElementById('cp-name').value.trim() || COACH.name,
+    location: document.getElementById('cp-location').value.trim() || 'Location not set',
+    years: parseInt(document.getElementById('cp-years').value) || 1,
+    bio: document.getElementById('cp-bio').value.trim() || '',
+    availability: document.getElementById('cp-availability').value,
+    specs: [...document.querySelectorAll('#cp-specs .spec-tag.selected')].map(b => b.textContent),
+  };
+}
+
+function coachProfileCardHtml(p, selfView) {
+  const avail = p.availability === 'open'
+    ? '<span class="pill pill-green">Open</span>'
+    : p.availability === 'limited'
+      ? '<span class="pill pill-amber">Limited spots</span>'
+      : '<span style="color:var(--fg-subtle);font-size:12px">Full</span>';
+  const specs = (p.specs || []).map(s => `<span class="spec-tag selected" style="cursor:default">${esc(s)}</span>`).join('');
+  const initl = p.name.split(/\s+/).map(w => w[0]).join('').slice(0, 2).toUpperCase();
+  return `
+    <div class="coach-card" style="background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:16px;display:flex;gap:14px;align-items:flex-start">
+      <div class="trainee-avatar" style="background:#dbeafe;color:#1d4ed8;width:48px;height:48px;font-size:16px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;flex-shrink:0">${esc(initl)}</div>
+      <div style="flex:1;min-width:0">
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+          <div style="font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:15px">${esc(p.name)}</div>
+          ${avail}
+          ${selfView ? '<span class="pill pill-blue">Your listing</span>' : ''}
+        </div>
+        <div style="font-size:12px;color:var(--fg-muted);margin-top:2px">${esc(p.location)} · ${p.years} yr${p.years === 1 ? '' : 's'} coaching</div>
+        <div class="coach-bio" style="margin:6px 0 8px">${esc(p.bio)}</div>
+        <div style="margin-bottom:${selfView ? 0 : 10}px">${specs || '<span style="font-size:12px;color:var(--fg-muted)">No specialties added</span>'}</div>
+        ${selfView ? '' : p.availability !== 'full' ? `<button class="btn btn-primary btn-sm">Request to work together</button>` : `<button class="btn btn-secondary btn-sm" disabled style="opacity:.5">Not accepting athletes</button>`}
+      </div>
+    </div>`;
+}
+
+function previewCoachProfile() {
+  const p = getCoachProfileFromForm();
+  const el = document.getElementById('coach-profile-preview');
+  el.style.display = '';
+  el.innerHTML = `<div style="margin-bottom:8px;font-size:12px;color:var(--fg-muted);font-weight:600;text-transform:uppercase;letter-spacing:.5px">Preview — how athletes see you</div>${coachProfileCardHtml(p, true)}`;
+  el.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+
+function saveCoachProfile() {
+  const p = getCoachProfileFromForm();
+  if (!p.bio) { toast('Add a bio before publishing.'); return; }
+  _coachProfile = p;
+
+  // Inject or update this coach in COACH_DIRECTORY so athletes can find them
+  const myId = 'my-coach-profile';
+  const existing = COACH_DIRECTORY.findIndex(c => c.id === myId);
+  const entry = {
+    id: myId,
+    name: p.name,
+    location: p.location,
+    years: p.years,
+    rating: '—',
+    reviews: 0,
+    bio: p.bio,
+    specs: p.specs,
+    availability: p.availability,
+    avatar: p.name.split(/\s+/).map(w => w[0]).join('').slice(0, 2).toUpperCase(),
+    avatarStyle: 'background:#dbeafe;color:#1d4ed8',
+  };
+  if (existing >= 0) COACH_DIRECTORY[existing] = entry;
+  else COACH_DIRECTORY.unshift(entry);
+
+  // Show preview
+  const el = document.getElementById('coach-profile-preview');
+  el.style.display = '';
+  el.innerHTML = `<div style="margin-bottom:8px;font-size:12px;color:var(--accent);font-weight:600">✓ Published — athletes can now find you</div>${coachProfileCardHtml(p, true)}`;
+
+  toast('Profile published! Athletes can now find you in the directory.');
+
+  // Persist to localStorage
+  try { localStorage.setItem('fitcoach:coach-profile', JSON.stringify(p)); } catch {}
+}
+
+// Load saved coach profile on startup
+(function() {
+  try {
+    const saved = localStorage.getItem('fitcoach:coach-profile');
+    if (saved) {
+      _coachProfile = JSON.parse(saved);
+      const myId = 'my-coach-profile';
+      if (!COACH_DIRECTORY.find(c => c.id === myId)) {
+        const p = _coachProfile;
+        COACH_DIRECTORY.unshift({
+          id: myId, name: p.name, location: p.location, years: p.years,
+          rating: '—', reviews: 0, bio: p.bio, specs: p.specs,
+          availability: p.availability,
+          avatar: p.name.split(/\s+/).map(w => w[0]).join('').slice(0, 2).toUpperCase(),
+          avatarStyle: 'background:#dbeafe;color:#1d4ed8',
+        });
+      }
+    }
+  } catch {}
+})();
+
 function enterDemoMode(role) {
   const isCoach = role === 'coach';
 
