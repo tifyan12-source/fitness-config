@@ -389,7 +389,7 @@ tr:hover td { background: var(--surface-2); }
         <div class="sidebar-label">My Training</div>
         <div class="sidebar-item" data-view="calendar" onclick="showTraineeView('calendar')"><span class="icon">📅</span> Calendar</div>
         <div class="sidebar-item" data-view="progress" onclick="showTraineeView('progress')"><span class="icon">📈</span> Progress</div>
-        <div class="sidebar-item" data-view="messages" onclick="showTraineeView('messages')"><span class="icon">💬</span> Messages <span class="badge" style="background:var(--green)" data-count="messages"></span></div>
+        <div class="sidebar-item" data-view="messages" onclick="showTraineeView('messages')"><span class="icon">🔔</span> Notifications <span class="badge" style="background:var(--green)" data-count="messages"></span></div>
         <div class="sidebar-item" data-view="social" onclick="showTraineeView('social')"><span class="icon">👥</span> Community</div>
         <div class="sidebar-item" data-view="squad" onclick="showTraineeView('squad')"><span class="icon">🤝</span> My Squad</div>
         <div class="sidebar-item" data-view="findcoach" onclick="showTraineeView('findcoach')"><span class="icon">🔍</span> Find a Coach</div>
@@ -696,12 +696,23 @@ tr:hover td { background: var(--surface-2); }
         </div>
 
         <div class="view" id="view-trainee-messages">
-          <div class="page-header"><div class="page-title">Messages</div></div>
-          <div class="card">
-            <div style="display:flex;flex-direction:column;gap:16px" id="message-list"></div>
-            <div class="comment-input-row" style="margin-top:16px;border-top:1px solid var(--border);padding-top:16px">
-              <textarea class="comment-input" rows="2" placeholder="Message your coach..." id="message-input"></textarea>
+          <div class="page-header"><div class="page-title">Notifications</div><div class="page-subtitle">Messages from your coach and workout updates</div></div>
+
+          <!-- Message your coach — always at top -->
+          <div class="card" style="margin-bottom:16px">
+            <div class="card-title" style="margin-bottom:12px">💬 Message your coach</div>
+            <div id="message-list" style="display:flex;flex-direction:column;gap:12px;margin-bottom:12px"></div>
+            <div class="comment-input-row" style="border-top:1px solid var(--border);padding-top:12px">
+              <textarea class="comment-input" rows="2" placeholder="Write a message to your coach..." id="message-input"></textarea>
               <button class="btn btn-primary btn-sm" style="align-self:flex-end" onclick="sendMessage()">Send</button>
+            </div>
+          </div>
+
+          <!-- Coach notifications / workout comments -->
+          <div class="card">
+            <div class="card-title" style="margin-bottom:12px">🏃 Workout &amp; plan updates</div>
+            <div id="trainee-notif-list">
+              <div style="color:var(--fg-muted);font-size:13px;padding:8px 0">No updates yet — your coach's comments and plan notes will appear here.</div>
             </div>
           </div>
         </div>
@@ -1149,7 +1160,7 @@ function showTraineeView(name) {
 function renderBottomNav() {
   const items = role === 'coach'
     ? [['dashboard','📊','Home'],['plans','📋','Plans'],['network','🕸️','Network'],['social','👥','Community'],['notifications','🔔','Alerts','notifs']]
-    : [['calendar','📅','Calendar'],['progress','📈','Progress'],['messages','💬','Messages','messages'],['social','👥','Community'],['squad','🤝','My Squad']];
+    : [['calendar','📅','Calendar'],['progress','📈','Progress'],['messages','🔔','Alerts','messages'],['social','👥','Community'],['squad','🤝','My Squad']];
   const cur = role === 'coach' ? coachView : traineeView;
   const fn = role === 'coach' ? 'showCoachView' : 'showTraineeView';
   document.getElementById('bottomnav').innerHTML = items.map(([v, ic, label, count]) =>
@@ -1777,14 +1788,49 @@ function renderProgress() {
 }
 
 function renderMessages() {
-  document.getElementById('message-list').innerHTML = S.messages.map(m => {
-    const mine = m.who === 'trainee';
-    return `<div class="comment"${mine ? ' style="flex-direction:row-reverse"' : ''}>
-      <div class="trainee-avatar" style="${mine ? avStyle(0) : 'background:#fef3c7;color:#d97706'};width:36px;height:36px;font-size:14px">${mine ? 'MA' : COACH.initials}</div>
-      <div class="comment-body"${mine ? ' style="text-align:right"' : ''}>
-        <div class="comment-name">${mine ? 'Me' : `${COACH.first} (Coach)`} <span class="comment-time">${when(m.ts)}${m.unread ? ' · new' : ''}</span></div>
-        <div class="comment-text bubble${mine ? ' mine' : m.unread ? ' unread' : ''}">${esc(m.text)}</div></div></div>`;
-  }).join('');
+  // Coach message thread
+  const msgList = document.getElementById('message-list');
+  if (msgList) {
+    if (S.messages.length === 0) {
+      msgList.innerHTML = '<div style="font-size:13px;color:var(--fg-muted);padding:4px 0">No messages yet. Send your coach a note!</div>';
+    } else {
+      msgList.innerHTML = S.messages.map(m => {
+        const mine = m.who === 'trainee';
+        return `<div class="comment"${mine ? ' style="flex-direction:row-reverse"' : ''}>
+          <div class="trainee-avatar" style="${mine ? avStyle(0) : 'background:#fef3c7;color:#d97706'};width:36px;height:36px;font-size:14px">${mine ? esc(COACH.initials) : esc(COACH.initials)}</div>
+          <div class="comment-body"${mine ? ' style="text-align:right"' : ''}>
+            <div class="comment-name">${mine ? 'Me' : `${esc(COACH.first)} (Coach)`} <span class="comment-time">${when(m.ts)}${m.unread ? ' · new' : ''}</span></div>
+            <div class="comment-text bubble${mine ? ' mine' : m.unread ? ' unread' : ''}">${esc(m.text)}</div>
+          </div></div>`;
+      }).join('');
+    }
+  }
+
+  // Workout / plan notifications from coach
+  const notifList = document.getElementById('trainee-notif-list');
+  if (notifList) {
+    // Pull workout comments the coach left
+    const items = [];
+    Object.entries(S.comments || {}).forEach(([key, arr]) =>
+      arr.filter(c => c.who === 'coach').forEach(c => items.push({ text: c.text, ts: c.ts, label: `on ${fmtShort(key)}` }))
+    );
+    // Also show any coach-flagged notifs (plan notes, etc.)
+    (S.notifs || []).filter(n => n.action && n.quote).slice(0, 10).forEach(n =>
+      items.push({ text: n.quote, ts: n.ts, label: n.action })
+    );
+    items.sort((a, b) => new Date(b.ts) - new Date(a.ts));
+
+    notifList.innerHTML = items.length
+      ? items.map(n => `
+        <div style="display:flex;gap:10px;padding:10px 0;border-bottom:1px solid var(--border)">
+          <div class="trainee-avatar" style="background:#fef3c7;color:#d97706;width:32px;height:32px;font-size:12px;flex-shrink:0">${esc(COACH.initials)}</div>
+          <div>
+            <div style="font-size:12px;color:var(--fg-muted);margin-bottom:2px">${esc(COACH.first)} (Coach) · ${esc(n.label)} · ${when(n.ts)}</div>
+            <div style="font-size:14px">${esc(n.text)}</div>
+          </div>
+        </div>`).join('')
+      : '<div style="color:var(--fg-muted);font-size:13px;padding:8px 0">No updates yet — your coach\'s comments and plan notes will appear here.</div>';
+  }
 }
 function sendMessage() {
   const inp = document.getElementById('message-input');
