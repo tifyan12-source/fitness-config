@@ -453,7 +453,10 @@ tr:hover td { background: var(--surface-2); }
               <button class="btn btn-primary btn-sm" onclick="openAssign()">Assign to Trainee</button>
             </div>
           </div>
-          <div id="weeks-container"></div>
+          <!-- Plan list for new coaches; plan detail expands inline -->
+          <div id="coach-plans-list"></div>
+          <!-- Legacy Tokyo plan detail (shown only when a plan is selected) -->
+          <div id="weeks-container" style="display:none"></div>
         </div>
 
         <div class="view" id="view-upload">
@@ -864,7 +867,7 @@ tr:hover td { background: var(--surface-2); }
 const DEMO_TODAY = '2026-01-07';
 const RACE = { name: 'Tokyo Marathon', date: '2026-03-01', goal: 'sub 3:20' };
 const PLAN = { name: 'Tokyo Marathon', start: '2025-11-10', totalWeeks: 16 };
-const PLAN_OPTIONS = ['Tokyo Marathon (16 weeks)', '5K Base Builder (8 weeks)', 'Half Marathon Prep (12 weeks)'];
+const PLAN_OPTIONS = ['5K Base Builder (8 weeks)', 'Half Marathon Prep (12 weeks)', 'Marathon 18-Week (18 weeks)'];
 let STORE_KEY = 'fitcoach:v1';
 let COACH = { name: 'Sarah Chen', first: 'Sarah', initials: 'SC' };
 const AV_COLORS = [['#dbeafe','#1d4ed8'],['#dcfce7','#15803d'],['#faf5ff','#7c3aed'],['#fee2e2','#b91c1c'],['#fef3c7','#b45309'],['#e0f2fe','#0369a1']];
@@ -1111,7 +1114,7 @@ function renderCounts() {
 function renderCoach() {
   renderSidebarTrainees();
   if (coachView === 'dashboard') renderDashboard();
-  if (coachView === 'plans') renderWeeks();
+  if (coachView === 'plans') renderPlans();
   if (coachView === 'notifications') renderNotifications();
   if (coachView === 'trainee-detail') renderTraineeDetail();
   if (coachView === 'network') renderNetworkGraph();
@@ -1259,6 +1262,97 @@ function renderNotifications() {
   document.getElementById('notif-list').innerHTML = S.notifs.map(notifHtml).join('') || '<div class="empty">No notifications.</div>';
 }
 function markAllRead() { S.notifs.forEach(n => n.read = true); save(); }
+
+// Default generic plans shown to new coaches (no Tokyo content pre-loaded)
+const DEFAULT_COACH_PLANS = [
+  {
+    id: 'plan-5k',
+    name: '5K Base Builder',
+    weeks: 8,
+    description: 'Build aerobic base and running form for new and returning runners targeting their first 5K.',
+    phases: ['Foundation (Wks 1–2)', 'Build (Wks 3–5)', 'Peak & Race (Wks 6–8)'],
+    color: '#3b82f6',
+  },
+  {
+    id: 'plan-half',
+    name: 'Half Marathon Prep',
+    weeks: 12,
+    description: 'Progressive mileage build with long runs, tempo work, and race-specific sessions for a half marathon.',
+    phases: ['Base (Wks 1–4)', 'Build (Wks 5–8)', 'Peak & Taper (Wks 9–12)'],
+    color: '#8b5cf6',
+  },
+  {
+    id: 'plan-marathon',
+    name: 'Marathon 18-Week',
+    weeks: 18,
+    description: 'Full marathon training with structured long runs up to 22 miles, speed work, and a 3-week taper.',
+    phases: ['Base (Wks 1–6)', 'Build (Wks 7–12)', 'Peak (Wks 13–15)', 'Taper & Race (Wks 16–18)'],
+    color: '#10b981',
+  },
+];
+
+// Tracks which plans the coach has deleted this session
+let _deletedPlans = new Set();
+
+function renderPlans() {
+  const el = document.getElementById('coach-plans-list');
+  if (!el) return;
+  const activePlans = DEFAULT_COACH_PLANS.filter(p => !_deletedPlans.has(p.id));
+
+  if (!activePlans.length) {
+    el.innerHTML = `<div class="card" style="text-align:center;padding:40px;color:var(--fg-muted)">
+      <div style="font-size:32px;margin-bottom:12px">📋</div>
+      <div style="font-weight:600;margin-bottom:6px">No plans yet</div>
+      <div style="font-size:13px">Import a spreadsheet to create your first plan.</div>
+      <button class="btn btn-primary btn-sm" style="margin-top:16px" onclick="showCoachView('upload')">Import Spreadsheet</button>
+    </div>`;
+    document.getElementById('plans-subtitle').textContent = '0 plans';
+    return;
+  }
+
+  document.getElementById('plans-subtitle').textContent = `${activePlans.length} plan${activePlans.length === 1 ? '' : 's'}`;
+
+  el.innerHTML = activePlans.map(p => {
+    const assignedCount = S.trainees.filter(t => t.plan === p.name).length;
+    return `
+    <div class="card" style="margin-bottom:12px">
+      <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:12px">
+        <div style="display:flex;align-items:center;gap:12px;flex:1;min-width:0">
+          <div style="width:4px;height:48px;border-radius:2px;background:${p.color};flex-shrink:0"></div>
+          <div style="min-width:0">
+            <div style="font-weight:700;font-size:15px">${esc(p.name)}</div>
+            <div style="font-size:12px;color:var(--fg-muted);margin-top:2px">${p.weeks} weeks · ${assignedCount} trainee${assignedCount === 1 ? '' : 's'} assigned</div>
+            <div style="font-size:13px;color:var(--fg-muted);margin-top:4px">${esc(p.description)}</div>
+          </div>
+        </div>
+        <div style="display:flex;gap:6px;flex-shrink:0">
+          <button class="btn btn-secondary btn-sm" onclick="openAssignPlan('${p.name}')">Assign</button>
+          <button class="btn btn-secondary btn-sm" style="color:var(--danger,#ef4444)" onclick="deletePlan('${p.id}','${esc(p.name)}')">Delete</button>
+        </div>
+      </div>
+      <div style="margin-top:12px;padding-top:12px;border-top:1px solid var(--border);display:flex;gap:6px;flex-wrap:wrap">
+        ${p.phases.map(ph => `<span class="pill pill-blue" style="font-size:11px">${esc(ph)}</span>`).join('')}
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function deletePlan(id, name) {
+  if (!confirm(`Delete "${name}"? Trainees already assigned will keep their assignment.`)) return;
+  _deletedPlans.add(id);
+  renderPlans();
+}
+
+function openAssignPlan(planName) {
+  // Pre-select this plan in the assign modal
+  const sel = document.getElementById('assign-plan');
+  if (sel) {
+    for (const opt of sel.options) {
+      if (opt.text.startsWith(planName)) { sel.value = opt.value; break; }
+    }
+  }
+  openAssign();
+}
 
 function renderWeeks() {
   const cw = currentWeekIdx();
