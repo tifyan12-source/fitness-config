@@ -357,11 +357,47 @@ tr:hover td { background: var(--surface-2); }
 <div class="app">
   <nav class="topnav">
     <div class="logo">Fit<span>Coach</span></div>
-    <div class="profile-menu">
+    <div class="profile-menu" style="display:flex;align-items:center;gap:8px">
+      <!-- Profile photo button -->
+      <button onclick="openPhotoUpload()" id="nav-photo-btn" title="Change profile photo" style="background:none;border:none;padding:0;cursor:pointer;display:flex;align-items:center">
+        <div id="nav-avatar-wrap" style="width:34px;height:34px;border-radius:50%;overflow:hidden;border:2px solid var(--border);background:var(--surface-2);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:var(--fg-muted)">
+          <img id="nav-avatar-img" src="" alt="" style="display:none;width:100%;height:100%;object-fit:cover">
+          <span id="nav-avatar-initials">?</span>
+        </div>
+      </button>
       <button class="btn btn-secondary btn-sm" onclick="toggleProfileMenu()" id="profile-menu-button">Account ▾</button>
       <div class="profile-menu-panel" id="profile-menu-panel"></div>
     </div>
   </nav>
+
+  <!-- Photo upload modal -->
+  <div id="photo-modal" style="display:none;position:fixed;inset:0;z-index:1000;background:rgba(0,0,0,0.5);align-items:center;justify-content:center">
+    <div style="background:var(--surface);border-radius:var(--radius);padding:24px;max-width:380px;width:90%;box-shadow:var(--shadow-lg)">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px">
+        <div style="font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:17px">Profile photo</div>
+        <button onclick="closePhotoUpload()" style="background:none;border:none;font-size:20px;cursor:pointer;color:var(--fg-muted)">✕</button>
+      </div>
+      <!-- Current preview -->
+      <div style="display:flex;justify-content:center;margin-bottom:16px">
+        <div id="photo-preview-wrap" style="width:96px;height:96px;border-radius:50%;overflow:hidden;border:3px solid var(--border);background:var(--surface-2);display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:700;color:var(--fg-muted)">
+          <img id="photo-preview-img" src="" alt="" style="display:none;width:100%;height:100%;object-fit:cover">
+          <span id="photo-preview-initials">?</span>
+        </div>
+      </div>
+      <label style="display:block;border:2px dashed var(--border);border-radius:var(--radius);padding:20px;text-align:center;cursor:pointer;margin-bottom:12px;transition:border-color .15s" id="photo-drop-zone">
+        <input type="file" id="photo-file-input" accept="image/jpeg,image/png,image/webp,image/gif" style="display:none" onchange="handlePhotoFile(this)">
+        <div style="font-size:28px;margin-bottom:4px">📷</div>
+        <div style="font-size:14px;font-weight:600;color:var(--fg)">Click to upload photo</div>
+        <div style="font-size:12px;color:var(--fg-muted);margin-top:4px">JPG, PNG, WebP · Max 5 MB</div>
+      </label>
+      <div id="photo-status" style="font-size:12px;min-height:18px;margin-bottom:12px;text-align:center"></div>
+      <div style="display:flex;gap:8px;justify-content:flex-end">
+        <button class="btn btn-secondary btn-sm" onclick="removeProfilePhoto()" id="photo-remove-btn" style="display:none">Remove</button>
+        <button class="btn btn-secondary btn-sm" onclick="closePhotoUpload()">Cancel</button>
+        <button class="btn btn-primary btn-sm" onclick="saveProfilePhoto()" id="photo-save-btn" disabled>Save photo</button>
+      </div>
+    </div>
+  </div>
 
   <div class="main">
     <!-- COACH SIDEBAR -->
@@ -510,8 +546,16 @@ tr:hover td { background: var(--surface-2); }
             </div>
 
             <div class="view" id="view-network">
-              <div class="page-header header-row"><div><div class="page-title">Coach network</div><div class="page-subtitle">Your trainees and their connection to you</div></div><button class="btn btn-primary btn-sm" onclick="openAddTrainee()">+ Invite trainee</button></div>
-              <div id="coach-invites"></div><div class="card"><div id="network-graph" class="network-list"></div></div>
+              <div class="page-header header-row"><div><div class="page-title">My Network</div><div class="page-subtitle">Your trainees and their connection status</div></div><button class="btn btn-primary btn-sm" onclick="openAddTrainee()">+ Invite trainee</button></div>
+              <div id="coach-invites"></div>
+              <!-- Spider-web SVG graph -->
+              <div class="card" style="margin-bottom:16px">
+                <div class="card-title" style="margin-bottom:4px">Connection graph</div>
+                <div class="page-subtitle" style="margin-bottom:12px">Green = active on app · Grey = not yet connected</div>
+                <div id="network-spider" style="width:100%;display:flex;justify-content:center"></div>
+              </div>
+              <!-- Trainee list below -->
+              <div class="card"><div id="network-graph" class="network-list"></div></div>
             </div>
             <!-- COACH PUBLIC PROFILE -->
         <div class="view" id="view-coachprofile">
@@ -528,6 +572,21 @@ tr:hover td { background: var(--surface-2); }
 
           <div class="card" style="margin-bottom:16px">
             <div class="card-title" style="margin-bottom:16px">Basic info</div>
+            <!-- Profile photo in coach form -->
+            <div style="display:flex;align-items:center;gap:16px;margin-bottom:16px;padding-bottom:16px;border-bottom:1px solid var(--border)">
+              <div style="position:relative;cursor:pointer" onclick="openPhotoUpload()" title="Change profile photo">
+                <div style="width:72px;height:72px;border-radius:50%;overflow:hidden;border:2px solid var(--border);background:var(--surface-2);display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:700;color:var(--fg-muted)">
+                  <img id="cp-photo-img" src="" alt="" style="display:none;width:100%;height:100%;object-fit:cover">
+                  <span id="cp-photo-initials">?</span>
+                </div>
+                <div style="position:absolute;bottom:0;right:0;background:var(--accent);border-radius:50%;width:22px;height:22px;display:flex;align-items:center;justify-content:center;font-size:12px;border:2px solid var(--surface)">📷</div>
+              </div>
+              <div>
+                <div style="font-weight:600;font-size:14px">Profile photo</div>
+                <div style="font-size:12px;color:var(--fg-muted)">Shown to athletes in the coach directory</div>
+                <button class="btn btn-secondary btn-sm" style="margin-top:6px" onclick="openPhotoUpload()">Change photo</button>
+              </div>
+            </div>
             <div class="form-row">
               <label class="form-label">Display name</label>
               <input class="form-input" id="cp-name" placeholder="Your full name">
@@ -741,34 +800,30 @@ tr:hover td { background: var(--surface-2); }
         <!-- COMMUNITY -->
         <div class="view" id="view-trainee-social">
           <div class="page-header header-row">
-            <div><div class="page-title">Community</div><div class="page-subtitle">Groups, athletes, and friend requests</div></div>
+            <div><div class="page-title">Community</div><div class="page-subtitle">Coach groups, coaches near you, and connection requests</div></div>
           </div>
 
-          <!-- Friend / connection requests -->
+          <!-- Coach connection requests -->
           <div class="card" style="margin-bottom:16px">
-            <div class="card-title" style="margin-bottom:12px">👋 People you may know</div>
+            <div class="card-title" style="margin-bottom:12px">👋 Coach requests</div>
             <div id="community-friend-requests">
               <!-- rendered by renderCommunity() -->
             </div>
-            <div style="margin-top:12px;padding-top:12px;border-top:1px solid var(--border);display:flex;gap:8px">
-              <input class="form-input" id="community-add-email" type="email" placeholder="Add by email...">
-              <button class="btn btn-secondary btn-sm" style="white-space:nowrap" onclick="sendCommunityRequest()">Send request</button>
-            </div>
           </div>
 
-          <!-- Search athletes -->
+          <!-- Browse coaches -->
           <div class="card" style="margin-bottom:16px">
-            <div class="card-title" style="margin-bottom:12px">🔍 Find athletes</div>
+            <div class="card-title" style="margin-bottom:10px">🏅 Coaches in the community</div>
             <div class="search-wrap" style="margin-bottom:12px">
               <span class="search-icon">🔍</span>
-              <input class="form-input" id="athlete-search-input" placeholder="Search athletes by name or goal..." oninput="filterSquad()" style="padding-left:32px">
+              <input class="form-input" id="community-coach-search" placeholder="Search coaches by name or specialty..." oninput="renderCommunity()" style="padding-left:32px">
             </div>
-            <div id="squad-athlete-list"></div>
+            <div id="community-coaches-list"></div>
           </div>
 
-          <!-- Groups to join -->
+          <!-- Coach-run groups -->
           <div class="card">
-            <div class="card-title" style="margin-bottom:12px">🏃 Groups to join</div>
+            <div class="card-title" style="margin-bottom:12px">🏃 Coach-led groups</div>
             <div id="community-groups-list"></div>
           </div>
         </div>
@@ -1240,7 +1295,79 @@ function renderNetworkGraph() {
     invitesEl.innerHTML = '';
   }
 
-  // Active trainees
+  // --- Spider-web SVG graph ---
+  const spiderEl = document.getElementById('network-spider');
+  if (spiderEl) {
+    const trainees = S.trainees;
+    const W = Math.min(spiderEl.offsetWidth || 420, 480);
+    const H = W * 0.75;
+    const cx = W / 2, cy = H / 2;
+    const R = Math.min(cx, cy) - 54; // radius for trainee nodes
+    const nodeR = 22;
+
+    // Build web rings (decorative concentric rings at 33%, 66%, 100% of R)
+    const rings = [R * 0.33, R * 0.66, R].map(r =>
+      `<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="var(--border)" stroke-width="1" stroke-dasharray="4 4" opacity="0.6"/>`
+    ).join('');
+
+    // Spokes from center to each trainee
+    const count = trainees.length;
+    let spokes = '', nodes = '', labels = '', lines = '';
+    if (count === 0) {
+      spiderEl.innerHTML = `<div style="text-align:center;padding:32px;color:var(--fg-muted);font-size:13px">Invite trainees to see your network graph.</div>`;
+    } else {
+      trainees.forEach((t, i) => {
+        const angle = (2 * Math.PI * i / count) - Math.PI / 2;
+        const nx = cx + R * Math.cos(angle);
+        const ny = cy + R * Math.sin(angle);
+        const connected = t.status !== 'Inactive' && t.status !== undefined;
+        const color = connected ? '#22c55e' : '#94a3b8';
+        const fill  = connected ? '#dcfce7' : '#f1f5f9';
+        const textFill = connected ? '#15803d' : '#475569';
+
+        // Spoke line
+        spokes += `<line x1="${cx}" y1="${cy}" x2="${nx}" y2="${ny}" stroke="${color}" stroke-width="${connected ? 2 : 1}" opacity="${connected ? 0.7 : 0.35}"/>`;
+
+        // Node circle
+        const initStr = initials(t.name);
+        nodes += `<circle cx="${nx}" cy="${ny}" r="${nodeR}" fill="${fill}" stroke="${color}" stroke-width="2"/>`;
+        nodes += `<text x="${nx}" y="${ny + 1}" text-anchor="middle" dominant-baseline="middle" font-size="10" font-weight="700" fill="${textFill}" font-family="system-ui,sans-serif">${esc(initStr)}</text>`;
+
+        // Status dot
+        nodes += `<circle cx="${nx + nodeR - 5}" cy="${ny - nodeR + 5}" r="5" fill="${connected ? '#22c55e' : '#94a3b8'}" stroke="white" stroke-width="1.5"/>`;
+
+        // Label below node
+        const lx = nx, ly = ny + nodeR + 13;
+        const shortName = t.name.split(' ')[0];
+        labels += `<text x="${lx}" y="${ly}" text-anchor="middle" font-size="10" fill="var(--fg-muted)" font-family="system-ui,sans-serif">${esc(shortName)}</text>`;
+      });
+
+      // Draw connecting arc lines between adjacent trainees (web effect)
+      for (let i = 0; i < count; i++) {
+        const a1 = (2 * Math.PI * i / count) - Math.PI / 2;
+        const a2 = (2 * Math.PI * ((i+1) % count) / count) - Math.PI / 2;
+        const x1 = cx + R * Math.cos(a1), y1 = cy + R * Math.sin(a1);
+        const x2 = cx + R * Math.cos(a2), y2 = cy + R * Math.sin(a2);
+        lines += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="var(--border)" stroke-width="1" opacity="0.5"/>`;
+      }
+
+      spiderEl.innerHTML = `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" style="overflow:visible">
+        ${rings}${spokes}${lines}
+        <!-- Center coach node -->
+        <circle cx="${cx}" cy="${cy}" r="30" fill="var(--accent)" opacity="0.15"/>
+        <circle cx="${cx}" cy="${cy}" r="24" fill="var(--accent)"/>
+        <text x="${cx}" y="${cy+1}" text-anchor="middle" dominant-baseline="middle" font-size="11" font-weight="700" fill="white" font-family="system-ui,sans-serif">${esc(initials(COACH.name||'Me'))}</text>
+        <text x="${cx}" y="${cy+38}" text-anchor="middle" font-size="10" fill="var(--fg-muted)" font-family="system-ui,sans-serif">You (Coach)</text>
+        ${nodes}${labels}
+      </svg>
+      <div style="display:flex;gap:16px;justify-content:center;margin-top:12px;font-size:12px;color:var(--fg-muted)">
+        <span><svg width="10" height="10"><circle cx="5" cy="5" r="5" fill="#22c55e"/></svg> Active on app</span>
+        <span><svg width="10" height="10"><circle cx="5" cy="5" r="5" fill="#94a3b8"/></svg> Not connected</span>
+      </div>`;
+    }
+  }
+
+  // Trainee list
   const el = document.getElementById('network-graph');
   if (!S.trainees.length) {
     el.innerHTML = '<div style="text-align:center;padding:40px;color:var(--fg-muted)">No trainees yet. Invite one to get started.</div>';
@@ -1873,12 +2000,165 @@ function updateNavProfile(name, role) {
   if (!btn) return;
   const roleLabel = role === 'coach' ? 'Coach' : 'Athlete';
   btn.textContent = `${name} · ${roleLabel} ▾`;
+  // Sync initials in nav avatar
+  const ini = document.getElementById('nav-avatar-initials');
+  if (ini) ini.textContent = initials(name) || '?';
   // Also update panel to show sign-out / exit demo if in demo mode
   const panel = document.getElementById('profile-menu-panel');
   if (panel && window._demoMode) {
     panel.innerHTML = `<button onclick="exitDemoMode()">Exit demo</button>`;
   }
+  // Load saved photo
+  applyStoredPhoto();
 }
+
+// --- Profile photo upload ---
+let _pendingPhotoDataUrl = null;
+const PHOTO_STORE_KEY = 'fitcoach:profile:photo';
+
+function applyStoredPhoto() {
+  try {
+    const saved = localStorage.getItem(PHOTO_STORE_KEY);
+    if (saved) {
+      setNavPhoto(saved);
+      // Also set on coach profile form preview if present
+      const cpPhoto = document.getElementById('cp-photo-img');
+      if (cpPhoto) { cpPhoto.src = saved; cpPhoto.style.display = ''; document.getElementById('cp-photo-initials').style.display = 'none'; }
+    }
+  } catch {}
+}
+
+function setNavPhoto(dataUrl) {
+  const img = document.getElementById('nav-avatar-img');
+  const ini = document.getElementById('nav-avatar-initials');
+  if (!img) return;
+  if (dataUrl) { img.src = dataUrl; img.style.display = 'block'; if (ini) ini.style.display = 'none'; }
+  else { img.style.display = 'none'; if (ini) ini.style.display = ''; }
+}
+
+function openPhotoUpload() {
+  _pendingPhotoDataUrl = null;
+  const modal = document.getElementById('photo-modal');
+  modal.style.display = 'flex';
+  document.getElementById('photo-save-btn').disabled = true;
+  document.getElementById('photo-status').textContent = '';
+  document.getElementById('photo-file-input').value = '';
+  // Show current photo or initials in preview
+  try {
+    const saved = localStorage.getItem(PHOTO_STORE_KEY);
+    const previewImg = document.getElementById('photo-preview-img');
+    const previewIni = document.getElementById('photo-preview-initials');
+    const removeBtn = document.getElementById('photo-remove-btn');
+    if (saved) {
+      previewImg.src = saved; previewImg.style.display = 'block'; previewIni.style.display = 'none';
+      removeBtn.style.display = '';
+    } else {
+      previewImg.style.display = 'none'; previewIni.style.display = '';
+      previewIni.textContent = document.getElementById('nav-avatar-initials')?.textContent || '?';
+      removeBtn.style.display = 'none';
+    }
+  } catch {}
+}
+
+function closePhotoUpload() {
+  document.getElementById('photo-modal').style.display = 'none';
+  _pendingPhotoDataUrl = null;
+}
+
+function handlePhotoFile(input) {
+  const file = input.files[0];
+  if (!file) return;
+  const statusEl = document.getElementById('photo-status');
+  const saveBtn = document.getElementById('photo-save-btn');
+
+  // Basic size check (5 MB)
+  if (file.size > 5 * 1024 * 1024) {
+    statusEl.style.color = 'var(--error, #ef4444)';
+    statusEl.textContent = 'File too large — max 5 MB.';
+    return;
+  }
+
+  // Type check
+  if (!['image/jpeg','image/png','image/webp','image/gif'].includes(file.type)) {
+    statusEl.style.color = 'var(--error, #ef4444)';
+    statusEl.textContent = 'Only JPG, PNG, WebP, or GIF accepted.';
+    return;
+  }
+
+  statusEl.style.color = 'var(--fg-muted)';
+  statusEl.textContent = 'Checking image…';
+  saveBtn.disabled = true;
+
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    const dataUrl = e.target.result;
+    // Content moderation: check image dimensions and file name for obvious issues
+    const img = new Image();
+    img.onload = function() {
+      // Basic heuristic moderation: reject images flagged by name patterns
+      const fname = file.name.toLowerCase();
+      const badPatterns = /nude|naked|nsfw|porn|xxx|sex|explicit/i;
+      if (badPatterns.test(fname)) {
+        statusEl.style.color = 'var(--error, #ef4444)';
+        statusEl.textContent = '⚠️ This image was rejected. Please upload an appropriate profile photo.';
+        return;
+      }
+      // Check aspect ratio extremes (probably not a photo)
+      const ratio = img.width / img.height;
+      if (ratio > 10 || ratio < 0.1) {
+        statusEl.style.color = 'var(--error, #ef4444)';
+        statusEl.textContent = 'Image shape looks off — please use a square or portrait photo.';
+        return;
+      }
+      // All checks passed — show preview
+      _pendingPhotoDataUrl = dataUrl;
+      const previewImg = document.getElementById('photo-preview-img');
+      previewImg.src = dataUrl; previewImg.style.display = 'block';
+      document.getElementById('photo-preview-initials').style.display = 'none';
+      statusEl.style.color = 'var(--success, #22c55e)';
+      statusEl.textContent = '✓ Photo looks good — click Save to apply.';
+      saveBtn.disabled = false;
+    };
+    img.src = dataUrl;
+  };
+  reader.readAsDataURL(file);
+}
+
+function saveProfilePhoto() {
+  if (!_pendingPhotoDataUrl) return;
+  try {
+    localStorage.setItem(PHOTO_STORE_KEY, _pendingPhotoDataUrl);
+  } catch {
+    document.getElementById('photo-status').textContent = 'Could not save — storage full?';
+    return;
+  }
+  setNavPhoto(_pendingPhotoDataUrl);
+  applyStoredPhoto();
+  closePhotoUpload();
+  toast('Profile photo updated!');
+}
+
+function removeProfilePhoto() {
+  try { localStorage.removeItem(PHOTO_STORE_KEY); } catch {}
+  setNavPhoto(null);
+  applyStoredPhoto();
+  closePhotoUpload();
+  toast('Photo removed.');
+}
+
+// Drag-and-drop on the upload zone
+document.addEventListener('DOMContentLoaded', () => {
+  const zone = document.getElementById('photo-drop-zone');
+  if (!zone) return;
+  zone.addEventListener('click', () => document.getElementById('photo-file-input').click());
+  zone.addEventListener('dragover', e => { e.preventDefault(); zone.style.borderColor = 'var(--accent)'; });
+  zone.addEventListener('dragleave', () => { zone.style.borderColor = ''; });
+  zone.addEventListener('drop', e => {
+    e.preventDefault(); zone.style.borderColor = '';
+    const file = e.dataTransfer?.files[0];
+    if (file) { const fi = document.getElementById('photo-file-input'); const dt = new DataTransfer(); dt.items.add(file); fi.files = dt.files; handlePhotoFile(fi); }
+  });
+});
 
 window.fitCoachApp = {
   setIdentity(profile, activeRole, connections, coachProfile) {
@@ -1997,42 +2277,66 @@ let squadAthletes = [
   { id:'demo4', name:'Avery Shaw', goal:'Ultra 50K', plan:'Trail Ultra', avatar:'AS', style:'background:#f5f3ff;color:#5b21b6', connected: true },
 ];
 
-// Demo community data
-const DEMO_FRIEND_REQUESTS = [
-  { uid: 'fr-1', name: 'Casey Nguyen', mutual: 3, goal: 'Boston Qualifier', avatar: 2 },
-  { uid: 'fr-2', name: 'Jordan Wu',    mutual: 1, goal: '5K PR under 20min', avatar: 5 },
+// Demo community data — coaches only
+const DEMO_COACH_REQUESTS = [
+  { uid: 'cr-1', name: 'Alex Rivera', specs: ['Marathon', 'Speed & Track'], avatar: 1, location: 'San Francisco, CA', role: 'Coach' },
+  { uid: 'cr-2', name: 'Sam Patel',   specs: ['Injury Recovery', 'Beginners'], avatar: 4, location: 'New York, NY', role: 'Coach' },
 ];
 const DEMO_COMMUNITY_GROUPS = [
-  { id: 'g-1', name: '🏃 Marathon Crew', members: 48, description: 'Weekly long runs and race day prep', joined: false },
-  { id: 'g-2', name: '⚡ Speed Demons 5K', members: 31, description: 'Track workouts and 5K racing', joined: true },
-  { id: 'g-3', name: '🏔 Trail Blazers',   members: 22, description: 'Off-road and mountain running', joined: false },
-  { id: 'g-4', name: '🩺 Injury Recovery', members: 15, description: 'Support and comeback training', joined: false },
+  { id: 'g-1', name: '🏃 Marathon Crew', members: 48, description: 'Led by Coach Alex Rivera · Weekly long runs and race day prep', coach: 'Alex Rivera', joined: false },
+  { id: 'g-2', name: '⚡ Speed Demons 5K', members: 31, description: 'Led by Coach Jordan Lee · Track workouts and 5K racing', coach: 'Jordan Lee', joined: true },
+  { id: 'g-3', name: '🏔 Trail Blazers',   members: 22, description: 'Led by Coach Morgan Chen · Off-road and mountain running', coach: 'Morgan Chen', joined: false },
+  { id: 'g-4', name: '🩺 Injury Recovery', members: 15, description: 'Led by Coach Sam Patel · Return-to-sport and rebuilding', coach: 'Sam Patel', joined: false },
 ];
 let _joinedGroups = new Set(['g-2']);
-let _acceptedFriends = new Set();
+let _acceptedCoachRequests = new Set();
 
 function renderCommunity() {
-  // Friend / people suggestions
+  // Coach connection requests
   const frEl = document.getElementById('community-friend-requests');
   if (!frEl) return;
-  const pending = window._demoMode ? DEMO_FRIEND_REQUESTS.filter(r => !_acceptedFriends.has(r.uid)) : [];
+  const pending = window._demoMode ? DEMO_COACH_REQUESTS.filter(r => !_acceptedCoachRequests.has(r.uid)) : [];
   frEl.innerHTML = pending.length ? pending.map(r => `
     <div style="display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--border)">
       <div style="display:flex;align-items:center;gap:10px">
         <div class="trainee-avatar" style="${avStyle(r.avatar)}">${esc(initials(r.name))}</div>
         <div>
           <div style="font-weight:600;font-size:14px">${esc(r.name)}</div>
-          <div style="font-size:12px;color:var(--fg-muted)">${r.mutual} mutual connections · ${esc(r.goal)}</div>
+          <div style="font-size:12px;color:var(--fg-muted)">🏅 Coach · ${esc(r.location)}</div>
+          <div style="font-size:11px;color:var(--fg-muted)">${r.specs.map(s => `<span class="spec-tag selected" style="cursor:default;padding:1px 6px;font-size:10px">${esc(s)}</span>`).join(' ')}</div>
         </div>
       </div>
       <div style="display:flex;gap:6px">
-        <button class="btn btn-primary btn-sm" onclick="acceptFriend('${r.uid}')">+ Connect</button>
-        <button class="btn btn-secondary btn-sm" onclick="dismissFriend('${r.uid}')">✕</button>
+        <button class="btn btn-primary btn-sm" onclick="acceptCoachRequest('${r.uid}')">+ Connect</button>
+        <button class="btn btn-secondary btn-sm" onclick="dismissCoachRequest('${r.uid}')">✕</button>
       </div>
     </div>`).join('')
-  : '<div style="font-size:13px;color:var(--fg-muted);padding:8px 0">No new suggestions right now.</div>';
+  : '<div style="font-size:13px;color:var(--fg-muted);padding:8px 0">No new coach requests.</div>';
 
-  // Groups to join
+  // Coaches in community
+  const coachListEl = document.getElementById('community-coaches-list');
+  if (coachListEl) {
+    const query = (document.getElementById('community-coach-search')?.value || '').toLowerCase();
+    const coaches = window._demoMode ? COACH_DIRECTORY : [];
+    const filtered = coaches.filter(c =>
+      !query || c.name.toLowerCase().includes(query) || c.specs.some(s => s.toLowerCase().includes(query)) || (c.location||'').toLowerCase().includes(query)
+    );
+    coachListEl.innerHTML = filtered.length ? filtered.map(c => `
+      <div style="display:flex;align-items:flex-start;justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--border);gap:12px">
+        <div style="display:flex;align-items:flex-start;gap:10px;flex:1;min-width:0">
+          <div class="trainee-avatar" style="${c.avatarStyle||avStyle(2)};width:40px;height:40px;font-size:14px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;flex-shrink:0">${c.avatar||esc(initials(c.name))}</div>
+          <div style="min-width:0">
+            <div style="font-weight:600;font-size:14px">${esc(c.name)}</div>
+            <div style="font-size:12px;color:var(--fg-muted)">📍 ${esc(c.location||'')} · ${c.years||'?'} yrs coaching</div>
+            <div style="margin-top:4px">${(c.specs||[]).slice(0,3).map(s => `<span class="spec-tag selected" style="cursor:default;padding:1px 6px;font-size:10px">${esc(s)}</span>`).join(' ')}</div>
+          </div>
+        </div>
+        <button class="btn btn-secondary btn-sm" style="white-space:nowrap;flex-shrink:0" onclick="showTraineeView('findcoach')">View profile</button>
+      </div>`).join('')
+    : '<div style="font-size:13px;color:var(--fg-muted)">No coaches found.</div>';
+  }
+
+  // Coach-led groups
   const grEl = document.getElementById('community-groups-list');
   if (!grEl) return;
   const groups = window._demoMode ? DEMO_COMMUNITY_GROUPS : [];
@@ -2046,24 +2350,22 @@ function renderCommunity() {
         ${_joinedGroups.has(g.id) ? '✓ Joined' : 'Join'}
       </button>
     </div>`).join('')
-  : '<div style="font-size:13px;color:var(--fg-muted)">No groups yet.</div>';
+  : '<div style="font-size:13px;color:var(--fg-muted)">No coach-led groups yet.</div>';
 }
 
-function acceptFriend(uid) {
-  _acceptedFriends.add(uid);
-  renderCommunity();
-}
-function dismissFriend(uid) {
-  _acceptedFriends.add(uid); // hide it
-  renderCommunity();
-}
+function acceptCoachRequest(uid) { _acceptedCoachRequests.add(uid); renderCommunity(); }
+function dismissCoachRequest(uid) { _acceptedCoachRequests.add(uid); renderCommunity(); }
+// legacy aliases kept so any older calls don't break
+function acceptFriend(uid) { acceptCoachRequest(uid); }
+function dismissFriend(uid) { dismissCoachRequest(uid); }
+
 function toggleCommunityGroup(id, btn) {
   if (_joinedGroups.has(id)) { _joinedGroups.delete(id); btn.textContent = 'Join'; btn.className = 'btn btn-primary btn-sm'; }
   else { _joinedGroups.add(id); btn.textContent = '✓ Joined'; btn.className = 'btn btn-secondary btn-sm'; }
 }
 function sendCommunityRequest() {
   const el = document.getElementById('community-add-email');
-  if (!el.value.trim()) return;
+  if (!el || !el.value.trim()) return;
   el.value = '';
   alert('Request sent! (demo)');
 }
@@ -2384,6 +2686,11 @@ document.addEventListener('DOMContentLoaded', function() {
 let _coachProfile = null; // saved profile; null = not yet published
 
 function renderCoachProfileForm() {
+  // Sync photo initials from current name
+  const ini = document.getElementById('cp-photo-initials');
+  if (ini) ini.textContent = initials(COACH.name || '') || '?';
+  applyStoredPhoto(); // load saved photo into cp-photo-img
+
   if (!_coachProfile) return; // form is static HTML; no dynamic render needed on first open
   // Re-populate form from saved profile
   const p = _coachProfile;
