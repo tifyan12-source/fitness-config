@@ -575,20 +575,26 @@ tr:hover td { background: var(--surface-2); }
               <div class="page-title">Notifications</div>
               <div class="page-subtitle" id="notif-subtitle"></div>
             </div>
+            <button class="btn btn-secondary btn-sm" onclick="markAllRead()">Mark all read</button>
+          </div>
+          <div class="card" id="notif-list"></div>
+        </div>
 
-            <div class="view" id="view-network">
-              <div class="page-header header-row"><div><div class="page-title">My Network</div><div class="page-subtitle">Your trainees and their connection status</div></div><button class="btn btn-primary btn-sm" onclick="openAddTrainee()">+ Invite trainee</button></div>
-              <div id="coach-invites"></div>
-              <!-- Spider-web SVG graph -->
-              <div class="card" style="margin-bottom:16px">
-                <div class="card-title" style="margin-bottom:4px">Connection graph</div>
-                <div class="page-subtitle" style="margin-bottom:12px">Green = active on app · Grey = not yet connected</div>
-                <div id="network-spider" style="width:100%;display:flex;justify-content:center"></div>
-              </div>
-              <!-- Trainee list below -->
-              <div class="card"><div id="network-graph" class="network-list"></div></div>
-            </div>
-            <!-- COACH PUBLIC PROFILE -->
+        <!-- MY NETWORK -->
+        <div class="view" id="view-network">
+          <div class="page-header header-row"><div><div class="page-title">My Network</div><div class="page-subtitle">Your trainees and their connection status</div></div><button class="btn btn-primary btn-sm" onclick="openAddTrainee()">+ Invite trainee</button></div>
+          <div id="coach-invites"></div>
+          <!-- Spider-web SVG graph -->
+          <div class="card" style="margin-bottom:16px">
+            <div class="card-title" style="margin-bottom:4px">Connection graph</div>
+            <div class="page-subtitle" style="margin-bottom:12px">Green = active on app · Grey = not yet connected</div>
+            <div id="network-spider" style="width:100%;display:flex;justify-content:center"></div>
+          </div>
+          <!-- Trainee list below -->
+          <div class="card"><div id="network-graph" class="network-list"></div></div>
+        </div>
+
+        <!-- COACH PUBLIC PROFILE -->
         <div class="view" id="view-coachprofile">
           <div class="page-header header-row">
             <div><div class="page-title">My Coach Profile</div><div class="page-subtitle">This is what athletes see when searching for a coach</div></div>
@@ -663,10 +669,6 @@ tr:hover td { background: var(--surface-2); }
               <div class="social-layout"><div class="card" style="margin:0"><div class="card-title" style="margin-bottom:10px">Friends</div><div class="form-row"><label class="form-label" for="friend-email">Add by email</label><div style="display:flex;gap:6px"><input class="form-input" id="friend-email" type="email" placeholder="friend@example.com"><button class="btn btn-secondary btn-sm" onclick="sendFriendRequest()">Add</button></div></div><div id="friend-list"></div><div class="card-title" style="font-size:13px;margin:12px 0 6px">Friend requests</div><div id="friend-requests"></div></div>
               <div class="card" style="margin:0"><div class="card-header"><div class="card-title" id="social-chat-title">Choose a friend to message</div></div><div id="social-chat" class="social-feed"></div><div class="comment-input-row"><textarea class="comment-input" id="social-message-input" rows="2" placeholder="Write a message..." disabled></textarea><button class="btn btn-primary btn-sm" onclick="sendSocialMessage()" id="social-send" disabled>Send</button></div></div></div>
               <div class="card"><div class="card-header"><div class="card-title">Workout conversations</div><div class="page-subtitle">Comments are visible only to you and your coach</div></div><div id="social-workouts" class="social-feed"></div></div>
-            </div>
-            <button class="btn btn-secondary btn-sm" onclick="markAllRead()">Mark all read</button>
-          </div>
-          <div class="card" id="notif-list"></div>
         </div>
 
         <div class="view" id="view-trainee-detail">
