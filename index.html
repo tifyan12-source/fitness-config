@@ -800,30 +800,34 @@ tr:hover td { background: var(--surface-2); }
         <!-- COMMUNITY -->
         <div class="view" id="view-trainee-social">
           <div class="page-header header-row">
-            <div><div class="page-title">Community</div><div class="page-subtitle">Coach groups, coaches near you, and connection requests</div></div>
+            <div><div class="page-title">Community</div><div class="page-subtitle">Groups, athletes, and friend requests</div></div>
           </div>
 
-          <!-- Coach connection requests -->
+          <!-- Friend / connection requests -->
           <div class="card" style="margin-bottom:16px">
-            <div class="card-title" style="margin-bottom:12px">👋 Coach requests</div>
+            <div class="card-title" style="margin-bottom:12px">👋 People you may know</div>
             <div id="community-friend-requests">
               <!-- rendered by renderCommunity() -->
             </div>
+            <div style="margin-top:12px;padding-top:12px;border-top:1px solid var(--border);display:flex;gap:8px">
+              <input class="form-input" id="community-add-email" type="email" placeholder="Add by email...">
+              <button class="btn btn-secondary btn-sm" style="white-space:nowrap" onclick="sendCommunityRequest()">Send request</button>
+            </div>
           </div>
 
-          <!-- Browse coaches -->
+          <!-- Search athletes -->
           <div class="card" style="margin-bottom:16px">
-            <div class="card-title" style="margin-bottom:10px">🏅 Coaches in the community</div>
+            <div class="card-title" style="margin-bottom:12px">🔍 Find athletes</div>
             <div class="search-wrap" style="margin-bottom:12px">
               <span class="search-icon">🔍</span>
-              <input class="form-input" id="community-coach-search" placeholder="Search coaches by name or specialty..." oninput="renderCommunity()" style="padding-left:32px">
+              <input class="form-input" id="athlete-search-input" placeholder="Search athletes by name or goal..." oninput="filterSquad()" style="padding-left:32px">
             </div>
-            <div id="community-coaches-list"></div>
+            <div id="squad-athlete-list"></div>
           </div>
 
-          <!-- Coach-run groups -->
+          <!-- Groups to join -->
           <div class="card">
-            <div class="card-title" style="margin-bottom:12px">🏃 Coach-led groups</div>
+            <div class="card-title" style="margin-bottom:12px">🏃 Groups to join</div>
             <div id="community-groups-list"></div>
           </div>
         </div>
@@ -2277,66 +2281,42 @@ let squadAthletes = [
   { id:'demo4', name:'Avery Shaw', goal:'Ultra 50K', plan:'Trail Ultra', avatar:'AS', style:'background:#f5f3ff;color:#5b21b6', connected: true },
 ];
 
-// Demo community data — coaches only
-const DEMO_COACH_REQUESTS = [
-  { uid: 'cr-1', name: 'Alex Rivera', specs: ['Marathon', 'Speed & Track'], avatar: 1, location: 'San Francisco, CA', role: 'Coach' },
-  { uid: 'cr-2', name: 'Sam Patel',   specs: ['Injury Recovery', 'Beginners'], avatar: 4, location: 'New York, NY', role: 'Coach' },
+// Demo community data
+const DEMO_FRIEND_REQUESTS = [
+  { uid: 'fr-1', name: 'Casey Nguyen', mutual: 3, goal: 'Boston Qualifier', avatar: 2 },
+  { uid: 'fr-2', name: 'Jordan Wu',    mutual: 1, goal: '5K PR under 20min', avatar: 5 },
 ];
 const DEMO_COMMUNITY_GROUPS = [
-  { id: 'g-1', name: '🏃 Marathon Crew', members: 48, description: 'Led by Coach Alex Rivera · Weekly long runs and race day prep', coach: 'Alex Rivera', joined: false },
-  { id: 'g-2', name: '⚡ Speed Demons 5K', members: 31, description: 'Led by Coach Jordan Lee · Track workouts and 5K racing', coach: 'Jordan Lee', joined: true },
-  { id: 'g-3', name: '🏔 Trail Blazers',   members: 22, description: 'Led by Coach Morgan Chen · Off-road and mountain running', coach: 'Morgan Chen', joined: false },
-  { id: 'g-4', name: '🩺 Injury Recovery', members: 15, description: 'Led by Coach Sam Patel · Return-to-sport and rebuilding', coach: 'Sam Patel', joined: false },
+  { id: 'g-1', name: '🏃 Marathon Crew', members: 48, description: 'Weekly long runs and race day prep', joined: false },
+  { id: 'g-2', name: '⚡ Speed Demons 5K', members: 31, description: 'Track workouts and 5K racing', joined: true },
+  { id: 'g-3', name: '🏔 Trail Blazers',   members: 22, description: 'Off-road and mountain running', joined: false },
+  { id: 'g-4', name: '🩺 Injury Recovery', members: 15, description: 'Support and comeback training', joined: false },
 ];
 let _joinedGroups = new Set(['g-2']);
-let _acceptedCoachRequests = new Set();
+let _acceptedFriends = new Set();
 
 function renderCommunity() {
-  // Coach connection requests
+  // Friend / people suggestions
   const frEl = document.getElementById('community-friend-requests');
   if (!frEl) return;
-  const pending = window._demoMode ? DEMO_COACH_REQUESTS.filter(r => !_acceptedCoachRequests.has(r.uid)) : [];
+  const pending = window._demoMode ? DEMO_FRIEND_REQUESTS.filter(r => !_acceptedFriends.has(r.uid)) : [];
   frEl.innerHTML = pending.length ? pending.map(r => `
     <div style="display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--border)">
       <div style="display:flex;align-items:center;gap:10px">
         <div class="trainee-avatar" style="${avStyle(r.avatar)}">${esc(initials(r.name))}</div>
         <div>
           <div style="font-weight:600;font-size:14px">${esc(r.name)}</div>
-          <div style="font-size:12px;color:var(--fg-muted)">🏅 Coach · ${esc(r.location)}</div>
-          <div style="font-size:11px;color:var(--fg-muted)">${r.specs.map(s => `<span class="spec-tag selected" style="cursor:default;padding:1px 6px;font-size:10px">${esc(s)}</span>`).join(' ')}</div>
+          <div style="font-size:12px;color:var(--fg-muted)">${r.mutual} mutual connections · ${esc(r.goal)}</div>
         </div>
       </div>
       <div style="display:flex;gap:6px">
-        <button class="btn btn-primary btn-sm" onclick="acceptCoachRequest('${r.uid}')">+ Connect</button>
-        <button class="btn btn-secondary btn-sm" onclick="dismissCoachRequest('${r.uid}')">✕</button>
+        <button class="btn btn-primary btn-sm" onclick="acceptFriend('${r.uid}')">+ Connect</button>
+        <button class="btn btn-secondary btn-sm" onclick="dismissFriend('${r.uid}')">✕</button>
       </div>
     </div>`).join('')
-  : '<div style="font-size:13px;color:var(--fg-muted);padding:8px 0">No new coach requests.</div>';
+  : '<div style="font-size:13px;color:var(--fg-muted);padding:8px 0">No new suggestions right now.</div>';
 
-  // Coaches in community
-  const coachListEl = document.getElementById('community-coaches-list');
-  if (coachListEl) {
-    const query = (document.getElementById('community-coach-search')?.value || '').toLowerCase();
-    const coaches = window._demoMode ? COACH_DIRECTORY : [];
-    const filtered = coaches.filter(c =>
-      !query || c.name.toLowerCase().includes(query) || c.specs.some(s => s.toLowerCase().includes(query)) || (c.location||'').toLowerCase().includes(query)
-    );
-    coachListEl.innerHTML = filtered.length ? filtered.map(c => `
-      <div style="display:flex;align-items:flex-start;justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--border);gap:12px">
-        <div style="display:flex;align-items:flex-start;gap:10px;flex:1;min-width:0">
-          <div class="trainee-avatar" style="${c.avatarStyle||avStyle(2)};width:40px;height:40px;font-size:14px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;flex-shrink:0">${c.avatar||esc(initials(c.name))}</div>
-          <div style="min-width:0">
-            <div style="font-weight:600;font-size:14px">${esc(c.name)}</div>
-            <div style="font-size:12px;color:var(--fg-muted)">📍 ${esc(c.location||'')} · ${c.years||'?'} yrs coaching</div>
-            <div style="margin-top:4px">${(c.specs||[]).slice(0,3).map(s => `<span class="spec-tag selected" style="cursor:default;padding:1px 6px;font-size:10px">${esc(s)}</span>`).join(' ')}</div>
-          </div>
-        </div>
-        <button class="btn btn-secondary btn-sm" style="white-space:nowrap;flex-shrink:0" onclick="showTraineeView('findcoach')">View profile</button>
-      </div>`).join('')
-    : '<div style="font-size:13px;color:var(--fg-muted)">No coaches found.</div>';
-  }
-
-  // Coach-led groups
+  // Groups to join
   const grEl = document.getElementById('community-groups-list');
   if (!grEl) return;
   const groups = window._demoMode ? DEMO_COMMUNITY_GROUPS : [];
@@ -2350,14 +2330,11 @@ function renderCommunity() {
         ${_joinedGroups.has(g.id) ? '✓ Joined' : 'Join'}
       </button>
     </div>`).join('')
-  : '<div style="font-size:13px;color:var(--fg-muted)">No coach-led groups yet.</div>';
+  : '<div style="font-size:13px;color:var(--fg-muted)">No groups yet.</div>';
 }
 
-function acceptCoachRequest(uid) { _acceptedCoachRequests.add(uid); renderCommunity(); }
-function dismissCoachRequest(uid) { _acceptedCoachRequests.add(uid); renderCommunity(); }
-// legacy aliases kept so any older calls don't break
-function acceptFriend(uid) { acceptCoachRequest(uid); }
-function dismissFriend(uid) { dismissCoachRequest(uid); }
+function acceptFriend(uid) { _acceptedFriends.add(uid); renderCommunity(); }
+function dismissFriend(uid) { _acceptedFriends.add(uid); renderCommunity(); }
 
 function toggleCommunityGroup(id, btn) {
   if (_joinedGroups.has(id)) { _joinedGroups.delete(id); btn.textContent = 'Join'; btn.className = 'btn btn-primary btn-sm'; }
