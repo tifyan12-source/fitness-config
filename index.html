@@ -440,7 +440,6 @@ tr:hover td { background: var(--surface-2); }
         <div class="sidebar-item" data-view="upload" onclick="showCoachView('upload')"><span class="icon">⬆️</span> Import Spreadsheet</div>
         <div class="sidebar-item" data-view="notifications" onclick="showCoachView('notifications')"><span class="icon">🔔</span> Notifications <span class="badge" data-count="notifs"></span></div>
         <div class="sidebar-item" data-view="network" onclick="showCoachView('network')"><span class="icon">🕸️</span> My Network</div>
-        <div class="sidebar-item" data-view="social" onclick="showCoachView('social')"><span class="icon">💬</span> Community</div>
         <div class="sidebar-item" data-view="coachprofile" onclick="showCoachView('coachprofile')"><span class="icon">🪪</span> My Profile</div>
       </div>
       <div class="sidebar-section">
@@ -658,17 +657,45 @@ tr:hover td { background: var(--surface-2); }
             <div class="card-title" style="margin-bottom:12px">Specialties</div>
             <div class="page-subtitle" style="margin-bottom:12px">Select all that apply — athletes filter by these.</div>
             <div style="display:flex;flex-wrap:wrap;gap:8px" id="cp-specs">
-              ${['Marathon','Half Marathon','5K / 10K','Trail Running','Triathlon','Beginners','Speed & Track','Injury Recovery','Masters Athletes','Strength & Conditioning','Ultramarathon','Youth Athletes'].map(s =>
-                `<button type="button" class="spec-tag" onclick="toggleCoachSpec(this)">${s}</button>`).join('')}
+              <button type="button" class="spec-tag" onclick="toggleCoachSpec(this)">Marathon</button>
+              <button type="button" class="spec-tag" onclick="toggleCoachSpec(this)">Half Marathon</button>
+              <button type="button" class="spec-tag" onclick="toggleCoachSpec(this)">5K / 10K</button>
+              <button type="button" class="spec-tag" onclick="toggleCoachSpec(this)">Trail Running</button>
+              <button type="button" class="spec-tag" onclick="toggleCoachSpec(this)">Triathlon</button>
+              <button type="button" class="spec-tag" onclick="toggleCoachSpec(this)">Beginners</button>
+              <button type="button" class="spec-tag" onclick="toggleCoachSpec(this)">Speed &amp; Track</button>
+              <button type="button" class="spec-tag" onclick="toggleCoachSpec(this)">Injury Recovery</button>
+              <button type="button" class="spec-tag" onclick="toggleCoachSpec(this)">Masters Athletes</button>
+              <button type="button" class="spec-tag" onclick="toggleCoachSpec(this)">Strength &amp; Conditioning</button>
+              <button type="button" class="spec-tag" onclick="toggleCoachSpec(this)">Ultramarathon</button>
+              <button type="button" class="spec-tag" onclick="toggleCoachSpec(this)">Youth Athletes</button>
             </div>
           </div>
         </div>
 
         <div class="view" id="view-social">
-          <div class="page-header"><div class="page-title">Community</div><div class="page-subtitle">Connect with friends, message, and comment on workouts</div></div>
-              <div class="social-layout"><div class="card" style="margin:0"><div class="card-title" style="margin-bottom:10px">Friends</div><div class="form-row"><label class="form-label" for="friend-email">Add by email</label><div style="display:flex;gap:6px"><input class="form-input" id="friend-email" type="email" placeholder="friend@example.com"><button class="btn btn-secondary btn-sm" onclick="sendFriendRequest()">Add</button></div></div><div id="friend-list"></div><div class="card-title" style="font-size:13px;margin:12px 0 6px">Friend requests</div><div id="friend-requests"></div></div>
-              <div class="card" style="margin:0"><div class="card-header"><div class="card-title" id="social-chat-title">Choose a friend to message</div></div><div id="social-chat" class="social-feed"></div><div class="comment-input-row"><textarea class="comment-input" id="social-message-input" rows="2" placeholder="Write a message..." disabled></textarea><button class="btn btn-primary btn-sm" onclick="sendSocialMessage()" id="social-send" disabled>Send</button></div></div></div>
-              <div class="card"><div class="card-header"><div class="card-title">Workout conversations</div><div class="page-subtitle">Comments are visible only to you and your coach</div></div><div id="social-workouts" class="social-feed"></div></div>
+          <div class="page-header header-row">
+            <div><div class="page-title">Community</div><div class="page-subtitle">Coach groups, coaches near you, and connection requests</div></div>
+          </div>
+          <!-- Coach connection requests -->
+          <div class="card" style="margin-bottom:16px">
+            <div class="card-title" style="margin-bottom:12px">👋 Coach requests</div>
+            <div id="coach-community-requests"></div>
+          </div>
+          <!-- Browse coaches -->
+          <div class="card" style="margin-bottom:16px">
+            <div class="card-title" style="margin-bottom:10px">🏅 Coaches in the community</div>
+            <div class="search-wrap" style="margin-bottom:12px">
+              <span class="search-icon">🔍</span>
+              <input class="form-input" id="coach-community-search" placeholder="Search coaches by name or specialty..." oninput="renderCoachCommunity()" style="padding-left:32px">
+            </div>
+            <div id="coach-community-list"></div>
+          </div>
+          <!-- Coach-run groups -->
+          <div class="card">
+            <div class="card-title" style="margin-bottom:12px">🏃 Coach-led groups</div>
+            <div id="coach-community-groups"></div>
+          </div>
         </div>
 
         <div class="view" id="view-trainee-detail">
@@ -1251,7 +1278,7 @@ function showTraineeView(name) {
 
 function renderBottomNav() {
   const items = role === 'coach'
-    ? [['dashboard','📊','Home'],['plans','📋','Plans'],['network','🕸️','Network'],['social','👥','Community'],['notifications','🔔','Alerts','notifs']]
+    ? [['dashboard','📊','Home'],['plans','📋','Plans'],['network','🕸️','Network'],['notifications','🔔','Alerts','notifs']]
     : [['calendar','📅','Calendar'],['progress','📈','Progress'],['messages','🔔','Alerts','messages'],['social','👥','Community'],['squad','🤝','My Squad']];
   const cur = role === 'coach' ? coachView : traineeView;
   const fn = role === 'coach' ? 'showCoachView' : 'showTraineeView';
@@ -1277,7 +1304,7 @@ function renderCoach() {
   if (coachView === 'notifications') renderNotifications();
   if (coachView === 'trainee-detail') renderTraineeDetail();
   if (coachView === 'network') renderNetworkGraph();
-  if (coachView === 'social') renderSocial();
+  if (coachView === 'social') renderCoachCommunity();
   if (coachView === 'coachprofile') renderCoachProfileForm();
   renderCounts();
 }
@@ -1332,79 +1359,88 @@ function renderNetworkGraph() {
     invitesEl.innerHTML = '';
   }
 
-  // --- Spider-web SVG graph ---
+  // --- Bubble network graph ---
   const spiderEl = document.getElementById('network-spider');
-  if (spiderEl) {
-    const trainees = S.trainees;
-    const W = Math.min(spiderEl.offsetWidth || 420, 480);
-    const H = W * 0.75;
+  if (!spiderEl) return;
+
+  const trainees = S.trainees;
+  if (!trainees.length) {
+    spiderEl.innerHTML = `<div style="text-align:center;padding:32px;color:var(--fg-muted);font-size:13px">Invite trainees to see your network graph.</div>`;
+  } else {
+    const W = Math.min(spiderEl.offsetWidth || 460, 500);
+    const H = Math.max(300, W * 0.72);
+    const coachR = 30, traineeR = 24;
+
+    // Coach at center
     const cx = W / 2, cy = H / 2;
-    const R = Math.min(cx, cy) - 54; // radius for trainee nodes
-    const nodeR = 22;
 
-    // Build web rings (decorative concentric rings at 33%, 66%, 100% of R)
-    const rings = [R * 0.33, R * 0.66, R].map(r =>
-      `<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="var(--border)" stroke-width="1" stroke-dasharray="4 4" opacity="0.6"/>`
-    ).join('');
-
-    // Spokes from center to each trainee
+    // Place trainees in a ring around the coach
     const count = trainees.length;
-    let spokes = '', nodes = '', labels = '', lines = '';
-    if (count === 0) {
-      spiderEl.innerHTML = `<div style="text-align:center;padding:32px;color:var(--fg-muted);font-size:13px">Invite trainees to see your network graph.</div>`;
-    } else {
-      trainees.forEach((t, i) => {
-        const angle = (2 * Math.PI * i / count) - Math.PI / 2;
-        const nx = cx + R * Math.cos(angle);
-        const ny = cy + R * Math.sin(angle);
-        const connected = t.status !== 'Inactive' && t.status !== undefined;
-        const color = connected ? '#22c55e' : '#94a3b8';
-        const fill  = connected ? '#dcfce7' : '#f1f5f9';
-        const textFill = connected ? '#15803d' : '#475569';
+    const ringR = Math.min(cx, cy) - traineeR - 20;
+    const positions = trainees.map((t, i) => {
+      const angle = (2 * Math.PI * i / count) - Math.PI / 2;
+      return { x: cx + ringR * Math.cos(angle), y: cy + ringR * Math.sin(angle), t };
+    });
 
-        // Spoke line
-        spokes += `<line x1="${cx}" y1="${cy}" x2="${nx}" y2="${ny}" stroke="${color}" stroke-width="${connected ? 2 : 1}" opacity="${connected ? 0.7 : 0.35}"/>`;
-
-        // Node circle
-        const initStr = initials(t.name);
-        nodes += `<circle cx="${nx}" cy="${ny}" r="${nodeR}" fill="${fill}" stroke="${color}" stroke-width="2"/>`;
-        nodes += `<text x="${nx}" y="${ny + 1}" text-anchor="middle" dominant-baseline="middle" font-size="10" font-weight="700" fill="${textFill}" font-family="system-ui,sans-serif">${esc(initStr)}</text>`;
-
-        // Status dot
-        nodes += `<circle cx="${nx + nodeR - 5}" cy="${ny - nodeR + 5}" r="5" fill="${connected ? '#22c55e' : '#94a3b8'}" stroke="white" stroke-width="1.5"/>`;
-
-        // Label below node
-        const lx = nx, ly = ny + nodeR + 13;
-        const shortName = t.name.split(' ')[0];
-        labels += `<text x="${lx}" y="${ly}" text-anchor="middle" font-size="10" fill="var(--fg-muted)" font-family="system-ui,sans-serif">${esc(shortName)}</text>`;
-      });
-
-      // Draw connecting arc lines between adjacent trainees (web effect)
-      for (let i = 0; i < count; i++) {
-        const a1 = (2 * Math.PI * i / count) - Math.PI / 2;
-        const a2 = (2 * Math.PI * ((i+1) % count) / count) - Math.PI / 2;
-        const x1 = cx + R * Math.cos(a1), y1 = cy + R * Math.sin(a1);
-        const x2 = cx + R * Math.cos(a2), y2 = cy + R * Math.sin(a2);
-        lines += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="var(--border)" stroke-width="1" opacity="0.5"/>`;
-      }
-
-      spiderEl.innerHTML = `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" style="overflow:visible">
-        ${rings}${spokes}${lines}
-        <!-- Center coach node -->
-        <circle cx="${cx}" cy="${cy}" r="30" fill="var(--accent)" opacity="0.15"/>
-        <circle cx="${cx}" cy="${cy}" r="24" fill="var(--accent)"/>
-        <text x="${cx}" y="${cy+1}" text-anchor="middle" dominant-baseline="middle" font-size="11" font-weight="700" fill="white" font-family="system-ui,sans-serif">${esc(initials(COACH.name||'Me'))}</text>
-        <text x="${cx}" y="${cy+38}" text-anchor="middle" font-size="10" fill="var(--fg-muted)" font-family="system-ui,sans-serif">You (Coach)</text>
-        ${nodes}${labels}
-      </svg>
-      <div style="display:flex;gap:16px;justify-content:center;margin-top:12px;font-size:12px;color:var(--fg-muted)">
-        <span><svg width="10" height="10"><circle cx="5" cy="5" r="5" fill="#22c55e"/></svg> Active on app</span>
-        <span><svg width="10" height="10"><circle cx="5" cy="5" r="5" fill="#94a3b8"/></svg> Not connected</span>
-      </div>`;
+    // Demo: treat adjacent pairs as "friends" (connected to each other)
+    // In a real app this would come from a friends list in Firestore
+    const friendPairs = [];
+    for (let i = 0; i < count - 1; i += 2) {
+      friendPairs.push([i, i + 1]);
     }
+
+    let svgContent = '';
+
+    // Lines from coach to each trainee
+    positions.forEach(({ x, y, t }) => {
+      const connected = t.status !== 'Inactive';
+      const stroke = connected ? '#22c55e' : '#cbd5e1';
+      const sw = connected ? 2 : 1;
+      const opacity = connected ? 0.7 : 0.4;
+      svgContent += `<line x1="${cx}" y1="${cy}" x2="${x}" y2="${y}" stroke="${stroke}" stroke-width="${sw}" opacity="${opacity}" stroke-dasharray="${connected ? 'none' : '5 4'}"/>`;
+    });
+
+    // Lines between friends (trainee-to-trainee)
+    friendPairs.forEach(([a, b]) => {
+      const p1 = positions[a], p2 = positions[b];
+      svgContent += `<line x1="${p1.x}" y1="${p1.y}" x2="${p2.x}" y2="${p2.y}" stroke="#a78bfa" stroke-width="1.5" opacity="0.55" stroke-dasharray="none"/>`;
+    });
+
+    // Trainee bubbles
+    positions.forEach(({ x, y, t }, i) => {
+      const connected = t.status !== 'Inactive';
+      const fill  = connected ? '#dcfce7' : '#f1f5f9';
+      const stroke = connected ? '#22c55e' : '#94a3b8';
+      const textFill = connected ? '#15803d' : '#475569';
+      const isFriendNode = friendPairs.some(([a, b]) => a === i || b === i);
+
+      svgContent += `<circle cx="${x}" cy="${y}" r="${traineeR}" fill="${fill}" stroke="${stroke}" stroke-width="2.5"/>`;
+      svgContent += `<text x="${x}" y="${y + 1}" text-anchor="middle" dominant-baseline="middle" font-size="10" font-weight="700" fill="${textFill}" font-family="system-ui,sans-serif">${esc(initials(t.name))}</text>`;
+      // Status dot
+      svgContent += `<circle cx="${x + traineeR - 6}" cy="${y - traineeR + 6}" r="5.5" fill="${connected ? '#22c55e' : '#94a3b8'}" stroke="white" stroke-width="1.5"/>`;
+      // Name label
+      const shortName = t.name.split(' ')[0];
+      svgContent += `<text x="${x}" y="${y + traineeR + 13}" text-anchor="middle" font-size="10" fill="var(--fg-muted)" font-family="system-ui,sans-serif">${esc(shortName)}</text>`;
+    });
+
+    // Coach bubble (on top)
+    svgContent += `<circle cx="${cx}" cy="${cy}" r="${coachR + 6}" fill="var(--accent)" opacity="0.12"/>`;
+    svgContent += `<circle cx="${cx}" cy="${cy}" r="${coachR}" fill="var(--accent)"/>`;
+    svgContent += `<text x="${cx}" y="${cy + 1}" text-anchor="middle" dominant-baseline="middle" font-size="11" font-weight="700" fill="white" font-family="system-ui,sans-serif">${esc(initials(COACH.name || 'Me'))}</text>`;
+    svgContent += `<text x="${cx}" y="${cy + coachR + 14}" text-anchor="middle" font-size="10" fill="var(--fg-muted)" font-family="system-ui,sans-serif">You</text>`;
+
+    spiderEl.innerHTML = `
+      <svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" style="overflow:visible;display:block">
+        ${svgContent}
+      </svg>
+      <div style="display:flex;gap:20px;justify-content:center;margin-top:14px;font-size:12px;color:var(--fg-muted);flex-wrap:wrap">
+        <span style="display:flex;align-items:center;gap:5px"><svg width="12" height="12"><circle cx="6" cy="6" r="6" fill="#22c55e"/></svg> Active on app</span>
+        <span style="display:flex;align-items:center;gap:5px"><svg width="12" height="12"><circle cx="6" cy="6" r="6" fill="#94a3b8"/></svg> Not yet connected</span>
+        <span style="display:flex;align-items:center;gap:5px"><svg width="22" height="4"><line x1="0" y1="2" x2="22" y2="2" stroke="#a78bfa" stroke-width="2"/></svg> Athletes are friends</span>
+      </div>`;
   }
 
-  // Trainee list
+  // Trainee list below graph
   const el = document.getElementById('network-graph');
   if (!S.trainees.length) {
     el.innerHTML = '<div style="text-align:center;padding:40px;color:var(--fg-muted)">No trainees yet. Invite one to get started.</div>';
@@ -1417,11 +1453,94 @@ function renderNetworkGraph() {
         <div>
           <div style="font-weight:600;font-size:14px">${esc(t.name)}</div>
           <div style="font-size:12px;color:var(--fg-muted)">${esc(t.email)}</div>
-          <div style="font-size:12px;color:var(--fg-muted)">${t.plan ? '📋 ' + esc(t.plan) : 'No plan assigned'} · <span style="color:${t.status==='On track'?'var(--success)':'var(--warning)'}">${esc(t.status||'Active')}</span></div>
+          <div style="font-size:12px;color:var(--fg-muted)">${t.plan ? '📋 ' + esc(t.plan) : 'No plan assigned'} · <span style="color:${t.status==='On track'?'var(--green)':'var(--amber)'}">${esc(t.status||'Active')}</span></div>
         </div>
       </div>
       <button class="btn btn-secondary btn-sm" onclick="showCoachView('trainee-detail','${t.id}')">View →</button>
     </div>`).join('');
+}
+
+// --- Coach community (coaches-only) ---
+const DEMO_COACH_COMMUNITY_REQUESTS = [
+  { uid: 'ccr-1', name: 'Alex Rivera', specs: ['Marathon', 'Speed & Track'], avatar: 1, location: 'San Francisco, CA' },
+  { uid: 'ccr-2', name: 'Sam Patel',   specs: ['Injury Recovery', 'Beginners'], avatar: 4, location: 'New York, NY' },
+];
+const DEMO_COACH_COMMUNITY_GROUPS = [
+  { id: 'cg-1', name: '🏃 Marathon Crew', members: 48, description: 'Led by Coach Alex Rivera · Weekly long runs', joined: false },
+  { id: 'cg-2', name: '⚡ Speed Demons 5K', members: 31, description: 'Led by Coach Jordan Lee · Track workouts', joined: true },
+  { id: 'cg-3', name: '🏔 Trail Blazers', members: 22, description: 'Led by Coach Morgan Chen', joined: false },
+  { id: 'cg-4', name: '🩺 Injury Recovery', members: 15, description: 'Led by Coach Sam Patel', joined: false },
+];
+let _coachCommunityAccepted = new Set();
+let _coachCommunityJoined = new Set(['cg-2']);
+
+function renderCoachCommunity() {
+  // Coach requests
+  const reqEl = document.getElementById('coach-community-requests');
+  if (reqEl) {
+    const pending = window._demoMode ? DEMO_COACH_COMMUNITY_REQUESTS.filter(r => !_coachCommunityAccepted.has(r.uid)) : [];
+    reqEl.innerHTML = pending.length ? pending.map(r => `
+      <div style="display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--border)">
+        <div style="display:flex;align-items:center;gap:10px">
+          <div class="trainee-avatar" style="${avStyle(r.avatar)}">${esc(initials(r.name))}</div>
+          <div>
+            <div style="font-weight:600;font-size:14px">${esc(r.name)}</div>
+            <div style="font-size:12px;color:var(--fg-muted)">🏅 Coach · ${esc(r.location)}</div>
+            <div style="margin-top:3px">${r.specs.map(s => `<span class="spec-tag selected" style="cursor:default;padding:1px 6px;font-size:10px">${esc(s)}</span>`).join(' ')}</div>
+          </div>
+        </div>
+        <div style="display:flex;gap:6px">
+          <button class="btn btn-primary btn-sm" onclick="_coachCommunityAccepted.add('${r.uid}');renderCoachCommunity()">+ Connect</button>
+          <button class="btn btn-secondary btn-sm" onclick="_coachCommunityAccepted.add('${r.uid}');renderCoachCommunity()">✕</button>
+        </div>
+      </div>`).join('')
+    : '<div style="font-size:13px;color:var(--fg-muted);padding:8px 0">No new coach requests.</div>';
+  }
+
+  // Coach directory
+  const listEl = document.getElementById('coach-community-list');
+  if (listEl) {
+    const query = (document.getElementById('coach-community-search')?.value || '').toLowerCase();
+    const coaches = window._demoMode ? COACH_DIRECTORY : [];
+    const filtered = coaches.filter(c =>
+      !query || c.name.toLowerCase().includes(query) || (c.specs || []).some(s => s.toLowerCase().includes(query)) || (c.location || '').toLowerCase().includes(query)
+    );
+    listEl.innerHTML = filtered.length ? filtered.map(c => `
+      <div style="display:flex;align-items:flex-start;justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--border);gap:12px">
+        <div style="display:flex;align-items:flex-start;gap:10px;flex:1;min-width:0">
+          <div class="trainee-avatar" style="${c.avatarStyle || avStyle(2)};width:40px;height:40px;font-size:14px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;flex-shrink:0">${c.avatar || esc(initials(c.name))}</div>
+          <div style="min-width:0">
+            <div style="font-weight:600;font-size:14px">${esc(c.name)}</div>
+            <div style="font-size:12px;color:var(--fg-muted)">📍 ${esc(c.location || '')} · ${c.years || '?'} yrs coaching</div>
+            <div style="margin-top:4px">${(c.specs || []).slice(0, 3).map(s => `<span class="spec-tag selected" style="cursor:default;padding:1px 6px;font-size:10px">${esc(s)}</span>`).join(' ')}</div>
+          </div>
+        </div>
+        <button class="btn btn-secondary btn-sm" style="white-space:nowrap;flex-shrink:0">View profile</button>
+      </div>`).join('')
+    : '<div style="font-size:13px;color:var(--fg-muted)">No coaches found.</div>';
+  }
+
+  // Coach-led groups
+  const grEl = document.getElementById('coach-community-groups');
+  if (grEl) {
+    const groups = window._demoMode ? DEMO_COACH_COMMUNITY_GROUPS : [];
+    grEl.innerHTML = groups.length ? groups.map(g => `
+      <div style="display:flex;align-items:center;justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--border)">
+        <div>
+          <div style="font-weight:600;font-size:14px">${esc(g.name)}</div>
+          <div style="font-size:12px;color:var(--fg-muted)">${g.members} members · ${esc(g.description)}</div>
+        </div>
+        <button class="btn ${_coachCommunityJoined.has(g.id) ? 'btn-secondary' : 'btn-primary'} btn-sm" onclick="toggleCoachCommGroup('${g.id}',this)">
+          ${_coachCommunityJoined.has(g.id) ? '✓ Joined' : 'Join'}
+        </button>
+      </div>`).join('')
+    : '<div style="font-size:13px;color:var(--fg-muted)">No groups yet.</div>';
+  }
+}
+
+function toggleCoachCommGroup(id, btn) {
+  if (_coachCommunityJoined.has(id)) { _coachCommunityJoined.delete(id); btn.textContent = 'Join'; btn.className = 'btn btn-primary btn-sm'; }
+  else { _coachCommunityJoined.add(id); btn.textContent = '✓ Joined'; btn.className = 'btn btn-secondary btn-sm'; }
 }
 
 function acceptRequest(uid, name) {
@@ -2103,7 +2222,7 @@ function closePhotoUpload() {
 }
 
 // --- Crop state ---
-let _cropImg = null, _cropOffX = 0, _cropOffY = 0, _cropZoom = 1;
+let _cropImg = null, _cropOffX = 0, _cropOffY = 0, _cropZoom = 1, _cropBaseScale = 1;
 let _cropDragging = false, _cropDragStartX = 0, _cropDragStartY = 0, _cropOffXStart = 0, _cropOffYStart = 0;
 
 function handlePhotoFile(input) {
@@ -2150,7 +2269,13 @@ function handlePhotoFile(input) {
       }
       // Open crop UI
       _cropImg = img;
-      _cropOffX = 0; _cropOffY = 0; _cropZoom = 1;
+      // Base scale: fit the shorter side to fill the 260px viewport
+      const SIZE = 260;
+      _cropBaseScale = Math.max(SIZE / img.width, SIZE / img.height);
+      _cropZoom = 1;
+      // Center the image
+      _cropOffX = (SIZE - img.width * _cropBaseScale) / 2;
+      _cropOffY = (SIZE - img.height * _cropBaseScale) / 2;
       document.getElementById('crop-zoom').value = 1;
       document.getElementById('photo-upload-zone').style.display = 'none';
       document.getElementById('photo-crop-zone').style.display = 'block';
@@ -2177,9 +2302,11 @@ function cropDraw() {
   _cropZoom = zoom;
   const canvas = document.getElementById('crop-canvas');
   const ctx = canvas.getContext('2d');
-  const scaledW = _cropImg.width * zoom;
-  const scaledH = _cropImg.height * zoom;
-  // Clamp offsets so image always covers the viewport
+  // scaledW/H = natural image size * base-fill scale * user zoom
+  const scale = _cropBaseScale * zoom;
+  const scaledW = _cropImg.width * scale;
+  const scaledH = _cropImg.height * scale;
+  // Clamp offsets so image always covers the 260px viewport
   _cropOffX = Math.min(0, Math.max(SIZE - scaledW, _cropOffX));
   _cropOffY = Math.min(0, Math.max(SIZE - scaledH, _cropOffY));
   ctx.clearRect(0, 0, SIZE, SIZE);
