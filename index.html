@@ -267,6 +267,63 @@ tr:hover td { background: var(--surface-2); }
   .nav-tabs .nav-tab { padding: 5px 10px; font-size: 12px; }
   .cal-day-mi { display: none; }
 }
+
+/* === CHAT LAYOUT === */
+.chat-layout { display:grid; grid-template-columns:260px 1fr; gap:0; border:1px solid var(--border); border-radius:var(--radius); overflow:hidden; height:calc(100vh - 160px); min-height:400px; background:var(--surface); }
+.chat-list { border-right:1px solid var(--border); overflow-y:auto; display:flex; flex-direction:column; }
+.chat-list-header { display:flex; align-items:center; justify-content:space-between; padding:12px 14px; border-bottom:1px solid var(--border); font-weight:600; font-size:13px; }
+.chat-list-title { font-family:'Space Grotesk',sans-serif; font-weight:600; }
+.chat-item { display:flex; align-items:center; gap:10px; padding:10px 14px; cursor:pointer; border-bottom:1px solid var(--border); transition:background .15s; }
+.chat-item:hover { background:var(--surface-2); }
+.chat-item.active { background:var(--accent-light); }
+.chat-item-name { font-size:13px; font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.chat-item-preview { font-size:11px; color:var(--fg-muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.chat-pane { display:flex; flex-direction:column; overflow:hidden; }
+.chat-empty { display:flex; flex-direction:column; align-items:center; justify-content:center; flex:1; gap:6px; color:var(--fg-muted); font-size:13px; }
+.chat-empty-icon { font-size:36px; }
+.chat-header { display:flex; align-items:center; gap:10px; padding:12px 16px; border-bottom:1px solid var(--border); }
+.chat-messages { flex:1; overflow-y:auto; padding:16px; display:flex; flex-direction:column; gap:12px; }
+.chat-bubble-wrap { display:flex; gap:8px; align-items:flex-end; }
+.chat-bubble-wrap.me { flex-direction:row-reverse; }
+.chat-bubble { background:var(--surface-2); padding:8px 12px; border-radius:14px; font-size:13px; max-width:70%; }
+.chat-bubble-wrap.me .chat-bubble { background:var(--accent); color:#fff; border-radius:14px 14px 2px 14px; }
+.chat-bubble-wrap:not(.me) .chat-bubble { border-radius:14px 14px 14px 2px; }
+.chat-bubble-name { font-size:10px; color:var(--fg-muted); margin-bottom:2px; }
+.chat-input-row { display:flex; gap:8px; padding:12px 16px; border-top:1px solid var(--border); align-items:flex-end; }
+.chat-input { flex:1; border:1px solid var(--border); border-radius:var(--radius-sm); padding:8px 10px; resize:none; font-size:13px; background:var(--surface); color:var(--fg); font-family:inherit; }
+.chat-send-btn { background:var(--accent); color:#fff; border:none; border-radius:var(--radius-sm); padding:8px 14px; font-size:16px; cursor:pointer; }
+.chat-send-btn:hover { background:var(--accent-dark); }
+@media (max-width:600px) { .chat-layout { grid-template-columns:1fr; height:auto; } .chat-list { max-height:200px; border-right:none; border-bottom:1px solid var(--border); } .chat-pane { height:400px; } }
+
+/* === COACH DISCOVERY / ATHLETE SQUAD === */
+.filter-chip { display:inline-block; padding:4px 10px; border-radius:20px; border:1px solid var(--border); font-size:12px; cursor:pointer; transition:all .15s; background:var(--surface); color:var(--fg-muted); }
+.filter-chip.active, .filter-chip:hover { background:var(--accent); color:#fff; border-color:var(--accent); }
+.search-wrap { position:relative; }
+.search-icon { position:absolute; left:10px; top:50%; transform:translateY(-50%); font-size:14px; pointer-events:none; }
+.coach-card { display:flex; gap:14px; align-items:flex-start; padding:16px; border:1px solid var(--border); border-radius:var(--radius); background:var(--surface); }
+.coach-bio { font-size:12px; color:var(--fg-muted); margin:8px 0 10px; line-height:1.5; }
+.coach-rating { color:var(--amber); font-weight:600; }
+.spec-tag { display:inline-block; padding:2px 8px; border-radius:20px; border:1px solid var(--border); font-size:11px; background:var(--surface-2); color:var(--fg-muted); margin:0 3px 4px 0; }
+.spec-tag.selected { background:var(--accent-light); color:var(--accent); border-color:var(--accent); }
+.coach-card.selected-coach { border-color:var(--accent); background:var(--accent-light); }
+.athlete-card { display:flex; align-items:center; gap:12px; padding:12px 16px; border-bottom:1px solid var(--border); }
+.athlete-card-info { flex:1; min-width:0; }
+.athlete-card-name { font-size:13px; font-weight:600; }
+.athlete-card-sub { font-size:11px; color:var(--fg-muted); }
+.connect-btn { padding:4px 12px; border-radius:20px; border:1px solid var(--accent); color:var(--accent); background:transparent; font-size:12px; cursor:pointer; white-space:nowrap; }
+.connect-btn.connected { background:var(--green-light); border-color:var(--green); color:var(--green); cursor:default; }
+
+/* === WEARABLE SYNC === */
+.sync-banner { display:flex; align-items:center; gap:10px; padding:12px 16px; border-radius:var(--radius); border:1px solid var(--border); background:var(--surface); margin-bottom:12px; }
+.sync-banner-icon { font-size:24px; flex-shrink:0; }
+.sync-source-badge { display:inline-flex; align-items:center; gap:4px; padding:3px 8px; border-radius:20px; font-size:11px; font-weight:600; }
+.sync-source-garmin { background:#1a1a2e; color:#00e5ff; }
+.sync-source-apple  { background:#1c1c1e; color:#30d158; }
+.workout-stat-row { display:grid; grid-template-columns:repeat(auto-fit,minmax(80px,1fr)); gap:8px; margin:10px 0; }
+.workout-stat { background:var(--surface-2); border-radius:var(--radius-sm); padding:8px 10px; text-align:center; }
+.workout-stat-val { font-size:17px; font-weight:700; font-family:'Space Grotesk',sans-serif; color:var(--accent); }
+.workout-stat-label { font-size:10px; color:var(--fg-muted); margin-top:2px; }
+.sync-connect-row { display:flex; gap:8px; flex-wrap:wrap; margin-top:8px; }
 </style>
 </head>
 <body>
@@ -279,7 +336,7 @@ tr:hover td { background: var(--surface-2); }
         <div class="form-row"><label class="form-label" for="auth-name">Name</label><input class="form-input" id="auth-name" autocomplete="name"></div>
         <div class="form-row">
           <label class="form-label">Create profile</label>
-          <div class="auth-role"><button type="button" class="active" data-signup-role="coach">Coach</button><button type="button" data-signup-role="trainee">Trainee</button></div>
+          <div class="auth-role" style="display:none" aria-hidden="true"><button type="button" class="active" data-signup-role="coach">Coach</button><button type="button" data-signup-role="trainee">Trainee</button></div>
         </div>
       </div>
       <div class="form-row"><label class="form-label" for="auth-email">Email</label><input class="form-input" id="auth-email" type="email" autocomplete="email" required></div>
@@ -326,6 +383,9 @@ tr:hover td { background: var(--surface-2); }
         <div class="sidebar-item" data-view="progress" onclick="showTraineeView('progress')"><span class="icon">📈</span> Progress</div>
         <div class="sidebar-item" data-view="messages" onclick="showTraineeView('messages')"><span class="icon">💬</span> Messages <span class="badge" style="background:var(--green)" data-count="messages"></span></div>
         <div class="sidebar-item" data-view="social" onclick="showTraineeView('social')"><span class="icon">👥</span> Community</div>
+        <div class="sidebar-item" data-view="squad" onclick="showTraineeView('squad')"><span class="icon">🤝</span> My Squad</div>
+        <div class="sidebar-item" data-view="chats" onclick="showTraineeView('chats')"><span class="icon">💬</span> Chats</div>
+        <div class="sidebar-item" data-view="findcoach" onclick="showTraineeView('findcoach')"><span class="icon">🔍</span> Find a Coach</div>
       </div>
       <div class="sidebar-section">
         <div class="sidebar-label">My Coach</div>
@@ -494,6 +554,7 @@ tr:hover td { background: var(--surface-2); }
             <div class="page-subtitle" id="cal-subtitle"></div>
           </div>
           <div id="trainee-extra-invites"></div>
+          <div id="athlete-plan-reminder" style="display:none"></div>
           <div id="plan-calendar-unavailable" class="card" style="display:none"></div>
           <div id="plan-calendar-content">
           <div class="grid-2" style="align-items:start">
@@ -509,11 +570,49 @@ tr:hover td { background: var(--surface-2); }
               <div class="cal-grid" id="cal-grid"></div>
             </div>
             <div class="detail-panel" id="workout-detail"></div>
+            <div id="wearable-sync-panel" style="display:none;margin-top:12px">
+              <div class="sync-banner">
+                <div class="sync-banner-icon" id="sync-device-icon">⌚</div>
+                <div style="flex:1;min-width:0">
+                  <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
+                    <span style="font-size:13px;font-weight:600" id="sync-workout-title">Workout synced</span>
+                    <span class="sync-source-badge" id="sync-source-badge">Garmin</span>
+                    <span class="pill pill-green" style="margin-left:auto">✓ Complete</span>
+                  </div>
+                  <div class="workout-stat-row" id="sync-stats-row"></div>
+                  <div style="font-size:11px;color:var(--fg-muted)" id="sync-timestamp"></div>
+                </div>
+              </div>
+            </div>
           </div>
           </div>
         </div>
 
         <div class="view" id="view-trainee-progress">
+          <div class="card" style="margin-bottom:16px">
+            <div class="card-title" style="margin-bottom:12px">Connected Devices</div>
+            <div id="wearable-connect-status">
+              <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px">
+                <div style="font-size:28px">⌚</div>
+                <div style="flex:1">
+                  <div style="font-size:13px;font-weight:600">Apple Watch / Health</div>
+                  <div style="font-size:11px;color:var(--fg-muted)">Syncs workouts automatically via Apple Health app</div>
+                </div>
+                <button class="btn btn-secondary btn-sm" id="apple-connect-btn" onclick="connectWearable('apple')">Connect</button>
+              </div>
+              <div style="display:flex;align-items:center;gap:10px">
+                <div style="font-size:28px">🏃</div>
+                <div style="flex:1">
+                  <div style="font-size:13px;font-weight:600">Garmin Connect</div>
+                  <div style="font-size:11px;color:var(--fg-muted)">Syncs run data, heart rate, pace, and cadence</div>
+                </div>
+                <button class="btn btn-secondary btn-sm" id="garmin-connect-btn" onclick="connectWearable('garmin')">Connect</button>
+              </div>
+            </div>
+            <div style="font-size:11px;color:var(--fg-muted);margin-top:10px;padding-top:10px;border-top:1px solid var(--border)">
+              Synced workouts mark your calendar complete and share pace, heart rate, and distance with your coach.
+            </div>
+          </div>
           <div class="page-header">
             <div class="page-title">My Progress</div>
             <div class="page-subtitle" id="progress-subtitle"></div>
@@ -541,11 +640,145 @@ tr:hover td { background: var(--surface-2); }
             </div>
           </div>
         </div>
+
+        <!-- FIND A COACH -->
+        <div class="view" id="view-trainee-findcoach">
+          <div class="page-header">
+            <div class="page-title">Find a Coach</div>
+            <div class="page-subtitle">Browse coaches and request to work together</div>
+          </div>
+          <div class="search-wrap" style="margin-bottom:12px">
+            <span class="search-icon">🔍</span>
+            <input class="form-input" id="coach-search-input" placeholder="Search by name, location, or specialty..." oninput="renderCoachDirectory()" style="padding-left:32px">
+          </div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:16px">
+            <span class="filter-chip active" onclick="toggleCoachFilter(this,'all')">🏅 All</span>
+            <span class="filter-chip" onclick="toggleCoachFilter(this,'Marathon')">🏃 Marathon</span>
+            <span class="filter-chip" onclick="toggleCoachFilter(this,'5K')">⚡ 5K / 10K</span>
+            <span class="filter-chip" onclick="toggleCoachFilter(this,'Triathlon')">🚴 Triathlon</span>
+            <span class="filter-chip" onclick="toggleCoachFilter(this,'Trail')">🏔 Trail</span>
+            <span class="filter-chip" onclick="toggleCoachFilter(this,'Injury')">🩺 Injury Recovery</span>
+          </div>
+          <div id="coach-directory-list" style="display:flex;flex-direction:column;gap:12px"></div>
+        </div>
+
+        <!-- MY SQUAD -->
+        <div class="view" id="view-trainee-squad">
+          <div class="page-header">
+            <div class="page-title">My Squad</div>
+            <div class="page-subtitle">Connect with fellow athletes</div>
+          </div>
+          <div class="search-wrap" style="margin-bottom:12px">
+            <span class="search-icon">🔍</span>
+            <input class="form-input" id="athlete-search-input" placeholder="Search athletes by name or goal..." oninput="filterSquad()" style="padding-left:32px">
+          </div>
+          <div class="card" style="padding:0;overflow:hidden">
+            <div style="padding:12px 16px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between">
+              <div style="font-size:13px;font-weight:600">Athletes</div>
+              <button class="btn btn-primary btn-sm" onclick="openModal('new-group-modal')">+ New Group Chat</button>
+            </div>
+            <div id="squad-athlete-list"></div>
+          </div>
+        </div>
+
+        <!-- CHATS -->
+        <div class="view" id="view-trainee-chats">
+          <div class="page-header" style="margin-bottom:16px">
+            <div class="page-title">Chats</div>
+          </div>
+          <div class="chat-layout">
+            <div class="chat-list">
+              <div class="chat-list-header">
+                <span class="chat-list-title">Messages</span>
+                <button class="btn btn-primary btn-sm" onclick="openModal('new-dm-modal')">+</button>
+              </div>
+              <div id="chat-thread-list"></div>
+            </div>
+            <div class="chat-pane" id="chat-pane">
+              <div class="chat-empty" id="chat-empty-state">
+                <div class="chat-empty-icon">💬</div>
+                <div style="font-weight:600">Select a conversation</div>
+                <div style="font-size:12px;color:var(--fg-muted)">or start a new one</div>
+              </div>
+              <div id="chat-active" style="display:none;flex:1;flex-direction:column;overflow:hidden">
+                <div class="chat-header">
+                  <div id="chat-active-icon" style="font-size:22px">💬</div>
+                  <div>
+                    <div id="chat-active-name" style="font-weight:600;font-size:15px"></div>
+                    <div style="font-size:12px;color:var(--fg-muted)" id="chat-active-sub"></div>
+                  </div>
+                  <button class="btn btn-ghost btn-sm" style="margin-left:auto" onclick="openModal('rename-chat-modal')">✏️ Rename</button>
+                </div>
+                <div class="chat-messages" id="chat-messages"></div>
+                <div class="chat-input-row">
+                  <textarea class="chat-input" id="chat-input" rows="1" placeholder="Message..." onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();sendChatMessage()}"></textarea>
+                  <button class="chat-send-btn" onclick="sendChatMessage()">➤</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
       </div>
     </main>
   </div>
 
   <nav class="bottomnav" id="bottomnav"></nav>
+</div>
+
+
+<!-- NEW DM MODAL -->
+<div class="modal-overlay" id="new-dm-modal">
+  <div class="modal">
+    <div class="modal-title">New Direct Message</div>
+    <div class="form-row">
+      <label class="form-label">Select Athlete</label>
+      <select class="form-input" id="dm-select-athlete">
+        <option value="">— choose —</option>
+      </select>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-secondary" onclick="closeModal('new-dm-modal')">Cancel</button>
+      <button class="btn btn-primary" onclick="startDM()">Start Chat</button>
+    </div>
+  </div>
+</div>
+
+<!-- NEW GROUP CHAT MODAL -->
+<div class="modal-overlay" id="new-group-modal">
+  <div class="modal">
+    <div class="modal-title">New Group Chat</div>
+    <div class="form-row">
+      <label class="form-label">Group name (emoji welcome!)</label>
+      <input class="form-input" id="group-name-input" placeholder="e.g. 🏃 Marathon Crew">
+    </div>
+    <div class="form-row">
+      <label class="form-label">Add Athletes</label>
+      <div id="group-athlete-checkboxes" style="display:flex;flex-direction:column;gap:6px;max-height:180px;overflow-y:auto"></div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-secondary" onclick="closeModal('new-group-modal')">Cancel</button>
+      <button class="btn btn-primary" onclick="createGroup()">Create Group</button>
+    </div>
+  </div>
+</div>
+
+<!-- RENAME CHAT MODAL -->
+<div class="modal-overlay" id="rename-chat-modal">
+  <div class="modal">
+    <div class="modal-title">Rename Chat</div>
+    <div class="form-row">
+      <label class="form-label">Name (emoji welcome!)</label>
+      <input class="form-input" id="rename-chat-input" placeholder="e.g. 🏔 Trail Gang">
+    </div>
+    <div class="form-row">
+      <label class="form-label">Icon (single emoji)</label>
+      <input class="form-input" id="rename-chat-icon" placeholder="e.g. 🏃" maxlength="4">
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-secondary" onclick="closeModal('rename-chat-modal')">Cancel</button>
+      <button class="btn btn-primary" onclick="applyRename()">Save</button>
+    </div>
+  </div>
 </div>
 
 <!-- MODALS -->
@@ -1347,6 +1580,389 @@ window.fitCoachApp = {
   showApp(activeRole) { document.querySelector('.app').style.display = 'flex'; document.getElementById('auth-screen').style.display = 'none'; switchRole(activeRole); },
   hideApp() { document.querySelector('.app').style.display = 'none'; document.getElementById('auth-screen').style.display = 'flex'; }
 };
+
+
+// ======================================================
+// PLAN EXPIRY REMINDERS
+// ======================================================
+function getPlanEndDate(rel) {
+  // rel is a relationship doc: { plan, start, planWeeks }
+  if (!rel || !rel.start) return null;
+  const planWeeksMap = { 'Tokyo Marathon': 16, '5K Base Builder': 8, 'Half Marathon Prep': 12 };
+  const weeks = rel.planWeeks || planWeeksMap[rel.plan] || 12;
+  const startMs = new Date(rel.start).getTime();
+  return new Date(startMs + weeks * 7 * 86400000);
+}
+
+function getDaysUntil(date) {
+  if (!date) return null;
+  return Math.round((new Date(date) - new Date()) / 86400000);
+}
+
+function renderAthletePlanReminder(rel) {
+  const el = document.getElementById('athlete-plan-reminder');
+  if (!el) return;
+  const endDate = getPlanEndDate(rel);
+  const days = getDaysUntil(endDate);
+  if (days === null || days > 31) { el.style.display = 'none'; return; }
+  el.style.display = 'block';
+  const color = days <= 0 ? 'var(--red)' : days <= 7 ? 'var(--amber)' : 'var(--purple)';
+  const bg    = days <= 0 ? 'var(--red-light)' : days <= 7 ? 'var(--amber-light)' : 'var(--purple-light)';
+  const icon  = days <= 0 ? '🔴' : days <= 7 ? '🟡' : '🟣';
+  const msg   = days <= 0
+    ? 'Your training plan has ended. Ask your coach about starting a new one!'
+    : days <= 7
+    ? `Your current plan ends in ${days} day${days !== 1 ? 's' : ''}. Talk to your coach about what's next.`
+    : 'Your current plan ends in about 1 month. A great time to review your progress with your coach.';
+  el.innerHTML = `<div style="display:flex;align-items:flex-start;gap:10px;padding:12px 14px;background:${bg};border-left:3px solid ${color};border-radius:var(--radius-sm);margin-bottom:12px">
+    <div style="font-size:18px">${icon}</div>
+    <div>
+      <div style="font-size:13px;font-weight:600;color:${color}">${msg}</div>
+      <button class="btn btn-secondary btn-sm" style="margin-top:6px" onclick="showTraineeView('messages')">Message Coach</button>
+    </div>
+  </div>`;
+}
+
+// Called when coach loads their notifications - show plan expiry alerts for trainees
+function renderCoachPlanReminders(connections) {
+  const container = document.getElementById('plan-reminder-notifs');
+  if (!container || !connections || !connections.length) return;
+  const reminders = connections.map(c => {
+    const endDate = getPlanEndDate(c);
+    const days = getDaysUntil(endDate);
+    if (days === null || days > 31) return null;
+    return { name: c.traineeName || c.name, days, endDate, color: days <= 0 ? 'var(--red)' : days <= 7 ? 'var(--amber)' : 'var(--purple)', bg: days <= 0 ? 'var(--red-light)' : days <= 7 ? 'var(--amber-light)' : 'var(--purple-light)', icon: days <= 0 ? '🔴' : days <= 7 ? '🟡' : '🟣', uid: c.uid };
+  }).filter(Boolean);
+  if (!reminders.length) { container.innerHTML = ''; return; }
+  container.innerHTML = reminders.map(r => {
+    const title = r.days <= 0 ? `${r.name}'s training plan has ended` : r.days <= 7 ? `${r.name}'s plan ends in 1 week` : `${r.name}'s plan ends in ~1 month`;
+    const sub = r.days <= 0 ? 'Assign a new training plan to keep them on track.' : 'Review progress and prepare the next training cycle.';
+    return `<div class="notif-item" style="border-left:3px solid ${r.color};background:${r.bg};margin-bottom:8px">
+      <div style="font-size:20px;flex-shrink:0;margin-top:1px">${r.icon}</div>
+      <div>
+        <div class="notif-text"><strong>${title}</strong></div>
+        <div class="notif-time">${sub}${r.endDate ? ' — ends ' + r.endDate.toLocaleDateString('en-US',{month:'short',day:'numeric'}) : ''}</div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+// ======================================================
+// ATHLETE SQUAD (peer discovery using existing friends)
+// ======================================================
+let squadAthletes = [
+  { id:'demo1', name:'Jamie Torres', goal:'Boston Qualifier', plan:'Marathon', avatar:'JT', style:'background:#fce7f3;color:#be185d', connected: false },
+  { id:'demo2', name:'Riley Kim', goal:'First Half Marathon', plan:'Half Marathon', avatar:'RK', style:'background:#ecfdf5;color:#065f46', connected: true },
+  { id:'demo3', name:'Devon Marsh', goal:'Sub-20 5K', plan:'5K Speed', avatar:'DM', style:'background:#fffbeb;color:#92400e', connected: false },
+  { id:'demo4', name:'Avery Shaw', goal:'Ultra 50K', plan:'Trail Ultra', avatar:'AS', style:'background:#f5f3ff;color:#5b21b6', connected: true },
+];
+
+function renderSquad() {
+  const q = (document.getElementById('athlete-search-input')?.value || '').toLowerCase();
+  const el = document.getElementById('squad-athlete-list');
+  if (!el) return;
+  const filtered = squadAthletes.filter(a => !q || a.name.toLowerCase().includes(q) || a.goal.toLowerCase().includes(q) || a.plan.toLowerCase().includes(q));
+  el.innerHTML = filtered.length ? '' : '<div style="padding:24px;text-align:center;color:var(--fg-muted)">No athletes found.</div>';
+  filtered.forEach(a => {
+    const div = document.createElement('div');
+    div.className = 'athlete-card';
+    div.innerHTML = `<div class="trainee-avatar" style="${a.style};width:40px;height:40px;font-size:14px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;flex-shrink:0">${a.avatar}</div>
+      <div class="athlete-card-info"><div class="athlete-card-name">${esc(a.name)}</div><div class="athlete-card-sub">${esc(a.goal)} · ${esc(a.plan)}</div></div>
+      <button class="connect-btn${a.connected ? ' connected' : ''}" onclick="toggleSquadConnect('${a.id}',this)">${a.connected ? '✓ Connected' : 'Connect'}</button>`;
+    el.appendChild(div);
+  });
+}
+
+function filterSquad() { renderSquad(); }
+
+function toggleSquadConnect(id, btn) {
+  const a = squadAthletes.find(x => x.id === id);
+  if (!a || a.connected) return;
+  a.connected = true;
+  btn.textContent = '✓ Connected';
+  btn.classList.add('connected');
+  refreshDMSelect();
+  refreshGroupCheckboxes();
+}
+
+// ======================================================
+// COACH DIRECTORY (athlete-side view)
+// ======================================================
+const COACH_DIRECTORY = [
+  { id:'c1', name:'Alex Rivera', location:'San Francisco, CA', years:8, rating:'4.9', reviews:34, bio:'Former competitive marathoner turned coach. I specialize in helping athletes break through time barriers with data-driven training plans.', specs:['Marathon','Race Strategy','Speed & Track'], availability:'open', avatar:'AR', avatarStyle:'background:#dbeafe;color:#1d4ed8' },
+  { id:'c2', name:'Jordan Lee', location:'Austin, TX', years:5, rating:'4.8', reviews:21, bio:'Certified running coach with a passion for trail and ultra events. I work with athletes of all levels who want to get outside and challenge themselves.', specs:['Trail Running','Marathon','Beginners'], availability:'limited', avatar:'JL', avatarStyle:'background:#dcfce7;color:#15803d' },
+  { id:'c3', name:'Morgan Chen', location:'Seattle, WA', years:12, rating:'5.0', reviews:58, bio:'Masters athlete and USAT-certified triathlon coach. I understand how to balance training with busy lives.', specs:['Triathlon','Masters Athletes','Strength & Conditioning'], availability:'open', avatar:'MC', avatarStyle:'background:#faf5ff;color:#7c3aed' },
+  { id:'c4', name:'Sam Patel', location:'New York, NY', years:3, rating:'4.7', reviews:12, bio:'Physical therapist and running coach specializing in return-to-sport after injury. I help runners rebuild confidently.', specs:['Injury Recovery','Beginners','5K / 10K'], availability:'open', avatar:'SP', avatarStyle:'background:#fff7ed;color:#ea580c' },
+];
+let selectedCoachFilter = 'all';
+let mySelectedCoachId = null;
+
+function renderCoachDirectory() {
+  const query = (document.getElementById('coach-search-input')?.value || '').toLowerCase();
+  const list = document.getElementById('coach-directory-list');
+  if (!list) return;
+  const filtered = COACH_DIRECTORY.filter(c => {
+    const matchFilter = selectedCoachFilter === 'all' || c.specs.some(s => s.toLowerCase().includes(selectedCoachFilter.toLowerCase()));
+    const matchSearch = !query || c.name.toLowerCase().includes(query) || c.location.toLowerCase().includes(query) || c.specs.some(s => s.toLowerCase().includes(query));
+    return matchFilter && matchSearch;
+  });
+  list.innerHTML = filtered.length ? '' : '<div style="text-align:center;padding:40px;color:var(--fg-muted)">No coaches match your search.</div>';
+  filtered.forEach(c => {
+    const avail = c.availability === 'open' ? '<span class="pill pill-green">Open</span>' : c.availability === 'limited' ? '<span class="pill pill-amber">Limited spots</span>' : '<span style="color:var(--fg-subtle);font-size:12px">Full</span>';
+    const specs = c.specs.map(s => `<span class="spec-tag selected" style="cursor:default">${esc(s)}</span>`).join('');
+    const isSelected = mySelectedCoachId === c.id;
+    const div = document.createElement('div');
+    div.className = 'coach-card' + (isSelected ? ' selected-coach' : '');
+    div.innerHTML = `<div class="trainee-avatar" style="${c.avatarStyle};width:48px;height:48px;font-size:16px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;flex-shrink:0">${c.avatar}</div>
+      <div style="flex:1;min-width:0">
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+          <div style="font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:15px">${esc(c.name)}</div>
+          ${avail}${isSelected ? '<span class="pill pill-green" style="margin-left:auto">✓ Your coach</span>' : ''}
+        </div>
+        <div style="font-size:12px;color:var(--fg-muted);margin-top:2px">${esc(c.location)} · ${c.years} yrs · <span class="coach-rating">★ ${c.rating}</span> <span style="color:var(--fg-subtle)">(${c.reviews} reviews)</span></div>
+        <div class="coach-bio">${esc(c.bio)}</div>
+        <div style="margin-bottom:10px">${specs}</div>
+        ${isSelected ? `<button class="btn btn-secondary btn-sm" onclick="selectDirectoryCoach(null,event)">Remove coach</button>`
+          : c.availability !== 'full' ? `<button class="btn btn-primary btn-sm" onclick="selectDirectoryCoach('${c.id}',event)">Request to work together</button>`
+          : `<button class="btn btn-secondary btn-sm" disabled style="opacity:.5;cursor:not-allowed">Not accepting athletes</button>`}
+      </div>`;
+    list.appendChild(div);
+  });
+}
+
+function toggleCoachFilter(el, val) {
+  document.querySelectorAll('.filter-chip').forEach(c => c.classList.remove('active'));
+  el.classList.add('active');
+  selectedCoachFilter = val;
+  renderCoachDirectory();
+}
+
+function selectDirectoryCoach(id, e) {
+  e.stopPropagation();
+  mySelectedCoachId = id;
+  renderCoachDirectory();
+  if (id) {
+    const coach = COACH_DIRECTORY.find(c => c.id === id);
+    if (coach) toast(`Invitation sent to ${coach.name}! They'll confirm when they're ready to start.`);
+    // In production: add to Firestore as a pending relationship request
+  }
+}
+
+// ======================================================
+// CHAT / DM / GROUP
+// ======================================================
+let chatThreads = [
+  { id:'t1', type:'dm', name:'Riley Kim', icon:'🏃', members:['demo2'], messages:[
+    { from:'them', name:'Riley Kim', text:'Hey! How was your long run this weekend?', t:'Yesterday' },
+    { from:'me', text:'Brutal but good! 18 miles done 💪', t:'Yesterday' },
+  ]},
+  { id:'t2', type:'group', name:'🏔 Tokyo Crew', icon:'🏔', members:['demo2','demo4'], messages:[
+    { from:'them', name:'Avery Shaw', text:'Anyone else dreading the 20-miler? 😅', t:'2 days ago' },
+    { from:'them', name:'Riley Kim', text:'We got this!! Train together?', t:'2 days ago' },
+  ]},
+];
+let activeChatId = null;
+
+function renderChatList() {
+  const el = document.getElementById('chat-thread-list');
+  if (!el) return;
+  el.innerHTML = '';
+  chatThreads.forEach(t => {
+    const last = t.messages[t.messages.length - 1];
+    const div = document.createElement('div');
+    div.className = 'chat-item' + (t.id === activeChatId ? ' active' : '');
+    div.innerHTML = `<div style="font-size:22px;width:36px;text-align:center;flex-shrink:0">${t.icon}</div>
+      <div style="min-width:0">
+        <div class="chat-item-name">${esc(t.name)}</div>
+        <div class="chat-item-preview">${last ? (last.from === 'me' ? 'You: ' : last.name ? last.name + ': ' : '') + esc(last.text) : ''}</div>
+      </div>`;
+    div.onclick = () => openChatThread(t.id);
+    el.appendChild(div);
+  });
+}
+
+function openChatThread(id) {
+  activeChatId = id;
+  renderChatList();
+  const t = chatThreads.find(x => x.id === id);
+  if (!t) return;
+  document.getElementById('chat-empty-state').style.display = 'none';
+  const active = document.getElementById('chat-active');
+  active.style.display = 'flex';
+  document.getElementById('chat-active-name').textContent = t.name;
+  document.getElementById('chat-active-icon').textContent = t.icon;
+  document.getElementById('chat-active-sub').textContent = t.type === 'group' ? `Group · ${t.members.length + 1} members` : 'Direct message';
+  renderChatMessages(t);
+}
+
+function renderChatMessages(t) {
+  const el = document.getElementById('chat-messages');
+  el.innerHTML = '';
+  t.messages.forEach(m => {
+    const isMe = m.from === 'me';
+    const wrap = document.createElement('div');
+    wrap.className = 'chat-bubble-wrap' + (isMe ? ' me' : '');
+    wrap.innerHTML = `${!isMe ? `<div class="trainee-avatar" style="width:28px;height:28px;font-size:10px;border-radius:50%;background:var(--surface-2);color:var(--fg-muted);display:flex;align-items:center;justify-content:center;font-weight:700;flex-shrink:0">${(m.name || '?').split(' ').map(w => w[0]).join('').slice(0,2)}</div>` : ''}
+      <div>${!isMe && t.type === 'group' ? `<div class="chat-bubble-name">${esc(m.name || '')}</div>` : ''}
+        <div class="chat-bubble">${esc(m.text)}</div>
+        <div style="font-size:10px;color:var(--fg-subtle);margin-top:3px;${isMe ? 'text-align:right' : ''}">${m.t || ''}</div>
+      </div>`;
+    el.appendChild(wrap);
+  });
+  el.scrollTop = el.scrollHeight;
+}
+
+function sendChatMessage() {
+  const inp = document.getElementById('chat-input');
+  const text = inp.value.trim();
+  if (!text || !activeChatId) return;
+  const t = chatThreads.find(x => x.id === activeChatId);
+  if (!t) return;
+  t.messages.push({ from:'me', text, t:'Just now' });
+  inp.value = '';
+  renderChatMessages(t);
+  renderChatList();
+  // In production: write to Firestore conversations collection
+}
+
+function startDM() {
+  const sel = document.getElementById('dm-select-athlete');
+  const aid = sel.value;
+  if (!aid) return;
+  const ath = squadAthletes.find(a => a.id === aid);
+  if (!ath) return;
+  const existing = chatThreads.find(t => t.type === 'dm' && t.members.includes(aid));
+  closeModal('new-dm-modal');
+  showTraineeView('chats');
+  if (existing) { openChatThread(existing.id); return; }
+  const t = { id: 't' + Date.now(), type:'dm', name:ath.name, icon:'💬', members:[aid], messages:[] };
+  chatThreads.unshift(t);
+  renderChatList();
+  openChatThread(t.id);
+}
+
+function createGroup() {
+  const name = document.getElementById('group-name-input').value.trim() || '👥 Group';
+  const checked = [...document.querySelectorAll('#group-athlete-checkboxes input:checked')].map(i => i.value);
+  const emojiMatch = [...name].find(c => /\p{Emoji}/u.test(c));
+  const icon = emojiMatch || '👥';
+  const t = { id: 't' + Date.now(), type:'group', name, icon, members: checked, messages:[] };
+  chatThreads.unshift(t);
+  closeModal('new-group-modal');
+  document.getElementById('group-name-input').value = '';
+  showTraineeView('chats');
+  renderChatList();
+  openChatThread(t.id);
+}
+
+function applyRename() {
+  const name = document.getElementById('rename-chat-input').value.trim();
+  const icon = document.getElementById('rename-chat-icon').value.trim();
+  const t = chatThreads.find(x => x.id === activeChatId);
+  if (t) { if (name) t.name = name; if (icon) t.icon = icon; }
+  closeModal('rename-chat-modal');
+  if (activeChatId) openChatThread(activeChatId);
+  renderChatList();
+}
+
+function refreshDMSelect() {
+  const sel = document.getElementById('dm-select-athlete');
+  if (!sel) return;
+  sel.innerHTML = '<option value="">— choose —</option>' + squadAthletes.map(a => `<option value="${a.id}">${esc(a.name)}</option>`).join('');
+}
+
+function refreshGroupCheckboxes() {
+  const el = document.getElementById('group-athlete-checkboxes');
+  if (!el) return;
+  el.innerHTML = squadAthletes.map(a => `<label style="display:flex;align-items:center;gap:8px;font-size:13px;cursor:pointer;padding:4px 0"><input type="checkbox" value="${a.id}"> ${esc(a.name)} <span style="font-size:11px;color:var(--fg-muted)">${esc(a.goal)}</span></label>`).join('');
+}
+
+// Initialize chat modals when opened
+document.addEventListener('DOMContentLoaded', () => {
+  const newDM = document.getElementById('new-dm-modal');
+  if (newDM) newDM.addEventListener('click', e => { if (e.target === newDM) closeModal('new-dm-modal'); });
+  const newGroup = document.getElementById('new-group-modal');
+  if (newGroup) newGroup.addEventListener('click', e => { if (e.target === newGroup) closeModal('new-group-modal'); });
+  const renameModal = document.getElementById('rename-chat-modal');
+  if (renameModal) renameModal.addEventListener('click', e => { if (e.target === renameModal) closeModal('rename-chat-modal'); });
+  refreshDMSelect();
+  refreshGroupCheckboxes();
+  renderCoachDirectory();
+  renderSquad();
+  renderChatList();
+});
+
+
+// ======================================================
+// WEARABLE SYNC — Garmin & Apple Watch/Health
+// ======================================================
+// Garmin uses OAuth 2.0 webhooks → your backend → Firestore
+// Apple Watch uses HealthKit on iOS → companion app → Firestore
+// In production: workouts/{userId}/activities/{date} in Firestore
+
+const WEARABLE_STATE = { apple: false, garmin: false };
+
+const SYNCED_ACTIVITIES = {
+  '2026-01-05': { source:'garmin', deviceIcon:'🏃', sourceName:'Garmin Forerunner', title:'Easy Run', distance:'6.2 mi', pace:'9:12/mi', heartRate:'138 bpm', cadence:'172 spm', duration:'57:04', calories:'520', elevGain:'210 ft', syncedAt:'Jan 5 at 7:48 AM' },
+  '2026-01-07': { source:'garmin', deviceIcon:'🏃', sourceName:'Garmin Forerunner', title:'Long Run', distance:'18.1 mi', pace:'9:38/mi', heartRate:'152 bpm', cadence:'168 spm', duration:'2:54:22', calories:'1840', elevGain:'640 ft', syncedAt:'Jan 7 at 10:12 AM' },
+  '2026-01-04': { source:'apple', deviceIcon:'⌚', sourceName:'Apple Watch', title:'Workout', distance:'4.0 mi', pace:'9:55/mi', heartRate:'144 bpm', cadence:'170 spm', duration:'39:42', calories:'390', elevGain:'80 ft', syncedAt:'Jan 4 at 6:30 AM' },
+};
+
+function connectWearable(type) {
+  WEARABLE_STATE[type] = true;
+  const btn = document.getElementById(type + '-connect-btn');
+  if (btn) { btn.textContent = '✓ Connected'; btn.classList.remove('btn-secondary'); btn.classList.add('btn-primary'); btn.disabled = true; }
+  const deviceName = type === 'garmin' ? 'Garmin Connect' : 'Apple Health';
+  toast(deviceName + ' connected! Recent workouts will sync automatically.');
+  setTimeout(() => syncRecentActivities(), 500);
+}
+
+function syncRecentActivities() {
+  const synced = Object.keys(SYNCED_ACTIVITIES);
+  synced.forEach(dateStr => {
+    const cell = document.querySelector('.cal-day[data-date="' + dateStr + '"]');
+    if (cell) cell.classList.add('synced-complete');
+  });
+  toast(synced.length + ' workouts synced from your devices.');
+}
+
+function showWearableSyncData(dateStr) {
+  const activity = SYNCED_ACTIVITIES[dateStr];
+  const panel = document.getElementById('wearable-sync-panel');
+  if (!panel) return;
+  if (!activity || (!WEARABLE_STATE.garmin && !WEARABLE_STATE.apple)) { panel.style.display = 'none'; return; }
+  panel.style.display = 'block';
+  const badge = document.getElementById('sync-source-badge');
+  badge.textContent = activity.sourceName;
+  badge.className = 'sync-source-badge sync-source-' + activity.source;
+  document.getElementById('sync-device-icon').textContent = activity.deviceIcon;
+  document.getElementById('sync-workout-title').textContent = activity.title + ' — ' + activity.distance;
+  document.getElementById('sync-timestamp').textContent = 'Synced from ' + activity.sourceName + ' · ' + activity.syncedAt;
+  const stats = [
+    { val: activity.pace,      label: 'Avg Pace' },
+    { val: activity.heartRate, label: 'Avg HR' },
+    { val: activity.duration,  label: 'Duration' },
+    { val: activity.cadence,   label: 'Cadence' },
+    { val: activity.calories,  label: 'Calories' },
+    { val: activity.elevGain,  label: 'Elev Gain' },
+  ];
+  document.getElementById('sync-stats-row').innerHTML = stats.map(s => {
+    const parts = s.val.split(' ');
+    const unit = parts.length > 1 ? ' (' + parts.slice(1).join(' ') + ')' : '';
+    return '<div class="workout-stat"><div class="workout-stat-val">' + parts[0] + '</div><div class="workout-stat-label">' + s.label + unit + '</div></div>';
+  }).join('');
+}
+
+// Hook into existing showWorkoutDetail so sync panel appears with coach notes
+document.addEventListener('DOMContentLoaded', function() {
+  if (typeof showWorkoutDetail === 'function') {
+    const _orig = showWorkoutDetail;
+    window.showWorkoutDetail = function(dateStr, dayNum, wo) {
+      _orig(dateStr, dayNum, wo);
+      showWearableSyncData(dateStr);
+    };
+  }
+});
 </script>
 <script type="module" src="firebase.js"></script>
 </body>
