@@ -1114,6 +1114,86 @@ function renderSidebarTrainees() {
   }).join('');
 }
 
+// Demo pending athlete connection requests
+const DEMO_PENDING_REQUESTS = [
+  { uid: 'req-1', name: 'Sam Patel',   email: 'sam@example.com',   goal: '10K under 50 min',       since: '2 days ago' },
+  { uid: 'req-2', name: 'Dana Brooks', email: 'dana@example.com',  goal: 'First half marathon',    since: '1 day ago'  },
+];
+
+function renderNetworkGraph() {
+  // Pending requests section
+  const pending = window._demoMode ? DEMO_PENDING_REQUESTS : (window._pendingRequests || []);
+  const invitesEl = document.getElementById('coach-invites');
+  if (pending.length) {
+    invitesEl.innerHTML = `
+      <div class="card" style="margin-bottom:16px;border-left:3px solid var(--accent)">
+        <div class="card-title" style="margin-bottom:12px">⏳ Pending athlete requests (${pending.length})</div>
+        ${pending.map(r => `
+          <div style="display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--border)">
+            <div style="display:flex;align-items:center;gap:12px">
+              <div class="trainee-avatar" style="${avStyle(Math.floor(Math.random()*8))}">${esc(initials(r.name))}</div>
+              <div>
+                <div style="font-weight:600;font-size:14px">${esc(r.name)}</div>
+                <div style="font-size:12px;color:var(--fg-muted)">${esc(r.email)} · Goal: ${esc(r.goal)}</div>
+                <div style="font-size:11px;color:var(--fg-muted)">Requested ${esc(r.since)}</div>
+              </div>
+            </div>
+            <div style="display:flex;gap:8px">
+              <button class="btn btn-primary btn-sm" onclick="acceptRequest('${r.uid}','${esc(r.name)}')">Accept</button>
+              <button class="btn btn-secondary btn-sm" onclick="declineRequest('${r.uid}')">Decline</button>
+            </div>
+          </div>`).join('')}
+      </div>`;
+  } else {
+    invitesEl.innerHTML = '';
+  }
+
+  // Active trainees
+  const el = document.getElementById('network-graph');
+  if (!S.trainees.length) {
+    el.innerHTML = '<div style="text-align:center;padding:40px;color:var(--fg-muted)">No trainees yet. Invite one to get started.</div>';
+    return;
+  }
+  el.innerHTML = S.trainees.map(t => `
+    <div style="display:flex;align-items:center;justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--border)">
+      <div style="display:flex;align-items:center;gap:12px">
+        <div class="trainee-avatar" style="${avStyle(t.color)}">${esc(initials(t.name))}</div>
+        <div>
+          <div style="font-weight:600;font-size:14px">${esc(t.name)}</div>
+          <div style="font-size:12px;color:var(--fg-muted)">${esc(t.email)}</div>
+          <div style="font-size:12px;color:var(--fg-muted)">${t.plan ? '📋 ' + esc(t.plan) : 'No plan assigned'} · <span style="color:${t.status==='On track'?'var(--success)':'var(--warning)'}">${esc(t.status||'Active')}</span></div>
+        </div>
+      </div>
+      <button class="btn btn-secondary btn-sm" onclick="showCoachView('trainee-detail','${t.id}')">View →</button>
+    </div>`).join('');
+}
+
+function acceptRequest(uid, name) {
+  if (window._demoMode) {
+    // In demo mode, move from pending to trainees
+    const idx = DEMO_PENDING_REQUESTS.findIndex(r => r.uid === uid);
+    if (idx !== -1) {
+      const r = DEMO_PENDING_REQUESTS.splice(idx, 1)[0];
+      S.trainees.push({ id: r.uid, name: r.name, email: r.email, plan: '', start: TODAY, goal: null, last: 'Just accepted', status: 'On track', color: S.trainees.length });
+      renderNetworkGraph();
+      renderSidebarTrainees();
+      renderCounts();
+    }
+    return;
+  }
+  // Production: call Firestore via firebase-additions.js
+  if (window.acceptAthleteRequest) window.acceptAthleteRequest(uid).then(() => renderNetworkGraph());
+}
+
+function declineRequest(uid) {
+  if (window._demoMode) {
+    const idx = DEMO_PENDING_REQUESTS.findIndex(r => r.uid === uid);
+    if (idx !== -1) { DEMO_PENDING_REQUESTS.splice(idx, 1); renderNetworkGraph(); }
+    return;
+  }
+  if (window.declineAthleteRequest) window.declineAthleteRequest(uid).then(() => renderNetworkGraph());
+}
+
 function renderDashboard() {
   const h = new Date().getHours();
   document.getElementById('greeting').textContent = `Good ${h < 12 ? 'morning' : h < 18 ? 'afternoon' : 'evening'}, ${COACH.first} 👋`;
@@ -2000,11 +2080,13 @@ function enterDemoMode(role) {
     document.querySelector('.app').prepend(banner);
   }
 
+  window._demoMode = true;
   window.fitCoachApp.setIdentity(demoProfile, isCoach ? 'coach' : 'trainee', demoConnections, demoCoach);
   window.fitCoachApp.showApp(isCoach ? 'coach' : 'trainee');
 }
 
 window.exitDemoMode = function() {
+  window._demoMode = false;
   const banner = document.getElementById('demo-banner');
   if (banner) banner.remove();
   window.fitCoachApp.hideApp();
