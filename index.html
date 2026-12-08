@@ -1657,9 +1657,23 @@ if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
   window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
 }
 
+function updateNavProfile(name, role) {
+  const btn = document.getElementById('profile-menu-button');
+  if (!btn) return;
+  const roleLabel = role === 'coach' ? 'Coach' : 'Athlete';
+  btn.textContent = `${name} · ${roleLabel} ▾`;
+  // Also update panel to show sign-out / exit demo if in demo mode
+  const panel = document.getElementById('profile-menu-panel');
+  if (panel && window._demoMode) {
+    panel.innerHTML = `<button onclick="exitDemoMode()">Exit demo</button>`;
+  }
+}
+
 window.fitCoachApp = {
   setIdentity(profile, activeRole, connections, coachProfile) {
     STORE_KEY = `fitcoach:v1:${profile.uid}:${activeRole}`;
+    // Always sync nav button to the current profile
+    updateNavProfile(profile.name, activeRole);
     try {
       const stored = localStorage.getItem(STORE_KEY);
       if (stored) S = JSON.parse(stored);
