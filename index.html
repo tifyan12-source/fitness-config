@@ -372,29 +372,60 @@ tr:hover td { background: var(--surface-2); }
 
   <!-- Photo upload modal -->
   <div id="photo-modal" style="display:none;position:fixed;inset:0;z-index:1000;background:rgba(0,0,0,0.5);align-items:center;justify-content:center">
-    <div style="background:var(--surface);border-radius:var(--radius);padding:24px;max-width:380px;width:90%;box-shadow:var(--shadow-lg)">
+    <div style="background:var(--surface);border-radius:var(--radius);padding:24px;max-width:420px;width:90%;box-shadow:var(--shadow-lg)">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px">
         <div style="font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:17px">Profile photo</div>
         <button onclick="closePhotoUpload()" style="background:none;border:none;font-size:20px;cursor:pointer;color:var(--fg-muted)">✕</button>
       </div>
-      <!-- Current preview -->
-      <div style="display:flex;justify-content:center;margin-bottom:16px">
-        <div id="photo-preview-wrap" style="width:96px;height:96px;border-radius:50%;overflow:hidden;border:3px solid var(--border);background:var(--surface-2);display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:700;color:var(--fg-muted)">
-          <img id="photo-preview-img" src="" alt="" style="display:none;width:100%;height:100%;object-fit:cover">
-          <span id="photo-preview-initials">?</span>
+
+      <!-- Upload zone (shown before image selected) -->
+      <div id="photo-upload-zone">
+        <div style="display:flex;justify-content:center;margin-bottom:16px">
+          <div id="photo-preview-wrap" style="width:96px;height:96px;border-radius:50%;overflow:hidden;border:3px solid var(--border);background:var(--surface-2);display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:700;color:var(--fg-muted)">
+            <img id="photo-preview-img" src="" alt="" style="display:none;width:100%;height:100%;object-fit:cover">
+            <span id="photo-preview-initials">?</span>
+          </div>
+        </div>
+        <label style="display:block;border:2px dashed var(--border);border-radius:var(--radius);padding:20px;text-align:center;cursor:pointer;margin-bottom:12px;transition:border-color .15s" id="photo-drop-zone">
+          <input type="file" id="photo-file-input" accept="image/jpeg,image/png,image/webp,image/gif" style="display:none" onchange="handlePhotoFile(this)">
+          <div style="font-size:28px;margin-bottom:4px">📷</div>
+          <div style="font-size:14px;font-weight:600;color:var(--fg)">Click to upload photo</div>
+          <div style="font-size:12px;color:var(--fg-muted);margin-top:4px">JPG, PNG, WebP · Max 5 MB</div>
+        </label>
+        <div id="photo-status" style="font-size:12px;min-height:18px;margin-bottom:12px;text-align:center"></div>
+        <div style="display:flex;gap:8px;justify-content:flex-end">
+          <button class="btn btn-secondary btn-sm" onclick="removeProfilePhoto()" id="photo-remove-btn" style="display:none">Remove</button>
+          <button class="btn btn-secondary btn-sm" onclick="closePhotoUpload()">Cancel</button>
+          <button class="btn btn-primary btn-sm" onclick="saveProfilePhoto()" id="photo-save-btn" disabled>Save photo</button>
         </div>
       </div>
-      <label style="display:block;border:2px dashed var(--border);border-radius:var(--radius);padding:20px;text-align:center;cursor:pointer;margin-bottom:12px;transition:border-color .15s" id="photo-drop-zone">
-        <input type="file" id="photo-file-input" accept="image/jpeg,image/png,image/webp,image/gif" style="display:none" onchange="handlePhotoFile(this)">
-        <div style="font-size:28px;margin-bottom:4px">📷</div>
-        <div style="font-size:14px;font-weight:600;color:var(--fg)">Click to upload photo</div>
-        <div style="font-size:12px;color:var(--fg-muted);margin-top:4px">JPG, PNG, WebP · Max 5 MB</div>
-      </label>
-      <div id="photo-status" style="font-size:12px;min-height:18px;margin-bottom:12px;text-align:center"></div>
-      <div style="display:flex;gap:8px;justify-content:flex-end">
-        <button class="btn btn-secondary btn-sm" onclick="removeProfilePhoto()" id="photo-remove-btn" style="display:none">Remove</button>
-        <button class="btn btn-secondary btn-sm" onclick="closePhotoUpload()">Cancel</button>
-        <button class="btn btn-primary btn-sm" onclick="saveProfilePhoto()" id="photo-save-btn" disabled>Save photo</button>
+
+      <!-- Crop UI (shown after image selected) -->
+      <div id="photo-crop-zone" style="display:none">
+        <div style="font-size:13px;color:var(--fg-muted);margin-bottom:10px;text-align:center">Drag to reposition · Use slider to zoom</div>
+        <!-- Crop canvas viewport -->
+        <div style="position:relative;width:260px;height:260px;border-radius:50%;overflow:hidden;border:3px solid var(--accent);margin:0 auto 14px;cursor:move;touch-action:none;background:var(--surface-2)" id="crop-viewport">
+          <canvas id="crop-canvas" style="position:absolute;top:0;left:0;image-rendering:auto"></canvas>
+        </div>
+        <!-- Zoom slider -->
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:16px;padding:0 8px">
+          <span style="font-size:16px">🔍</span>
+          <input type="range" id="crop-zoom" min="1" max="4" step="0.01" value="1" style="flex:1;accent-color:var(--accent)" oninput="cropDraw()">
+          <span style="font-size:18px">🔍</span>
+        </div>
+        <!-- Live circle preview -->
+        <div style="display:flex;justify-content:center;align-items:center;gap:16px;margin-bottom:16px">
+          <div>
+            <div style="font-size:11px;color:var(--fg-muted);text-align:center;margin-bottom:4px">Preview</div>
+            <div style="width:64px;height:64px;border-radius:50%;overflow:hidden;border:2px solid var(--border)">
+              <canvas id="crop-preview-canvas" width="64" height="64" style="width:64px;height:64px"></canvas>
+            </div>
+          </div>
+        </div>
+        <div style="display:flex;gap:8px;justify-content:flex-end">
+          <button class="btn btn-secondary btn-sm" onclick="cropBack()">← Back</button>
+          <button class="btn btn-primary btn-sm" onclick="cropApply()">Use this photo</button>
+        </div>
       </div>
     </div>
   </div>
@@ -2069,6 +2100,10 @@ function closePhotoUpload() {
   _pendingPhotoDataUrl = null;
 }
 
+// --- Crop state ---
+let _cropImg = null, _cropOffX = 0, _cropOffY = 0, _cropZoom = 1;
+let _cropDragging = false, _cropDragStartX = 0, _cropDragStartY = 0, _cropOffXStart = 0, _cropOffYStart = 0;
+
 function handlePhotoFile(input) {
   const file = input.files[0];
   if (!file) return;
@@ -2089,43 +2124,134 @@ function handlePhotoFile(input) {
     return;
   }
 
+  // Filename moderation
+  const fname = file.name.toLowerCase();
+  if (/nude|naked|nsfw|porn|xxx|sex|explicit/i.test(fname)) {
+    statusEl.style.color = 'var(--error, #ef4444)';
+    statusEl.textContent = '⚠️ This image was rejected. Please upload an appropriate profile photo.';
+    return;
+  }
+
   statusEl.style.color = 'var(--fg-muted)';
-  statusEl.textContent = 'Checking image…';
+  statusEl.textContent = 'Loading…';
   saveBtn.disabled = true;
 
   const reader = new FileReader();
   reader.onload = function(e) {
-    const dataUrl = e.target.result;
-    // Content moderation: check image dimensions and file name for obvious issues
     const img = new Image();
     img.onload = function() {
-      // Basic heuristic moderation: reject images flagged by name patterns
-      const fname = file.name.toLowerCase();
-      const badPatterns = /nude|naked|nsfw|porn|xxx|sex|explicit/i;
-      if (badPatterns.test(fname)) {
-        statusEl.style.color = 'var(--error, #ef4444)';
-        statusEl.textContent = '⚠️ This image was rejected. Please upload an appropriate profile photo.';
-        return;
-      }
-      // Check aspect ratio extremes (probably not a photo)
       const ratio = img.width / img.height;
       if (ratio > 10 || ratio < 0.1) {
         statusEl.style.color = 'var(--error, #ef4444)';
         statusEl.textContent = 'Image shape looks off — please use a square or portrait photo.';
         return;
       }
-      // All checks passed — show preview
-      _pendingPhotoDataUrl = dataUrl;
-      const previewImg = document.getElementById('photo-preview-img');
-      previewImg.src = dataUrl; previewImg.style.display = 'block';
-      document.getElementById('photo-preview-initials').style.display = 'none';
-      statusEl.style.color = 'var(--success, #22c55e)';
-      statusEl.textContent = '✓ Photo looks good — click Save to apply.';
-      saveBtn.disabled = false;
+      // Open crop UI
+      _cropImg = img;
+      _cropOffX = 0; _cropOffY = 0; _cropZoom = 1;
+      document.getElementById('crop-zoom').value = 1;
+      document.getElementById('photo-upload-zone').style.display = 'none';
+      document.getElementById('photo-crop-zone').style.display = 'block';
+      cropInitCanvas();
+      cropDraw();
+      cropBindEvents();
     };
-    img.src = dataUrl;
+    img.src = e.target.result;
   };
   reader.readAsDataURL(file);
+}
+
+function cropInitCanvas() {
+  const SIZE = 260;
+  const canvas = document.getElementById('crop-canvas');
+  canvas.width = SIZE; canvas.height = SIZE;
+  canvas.style.width = SIZE + 'px'; canvas.style.height = SIZE + 'px';
+}
+
+function cropDraw() {
+  if (!_cropImg) return;
+  const SIZE = 260;
+  const zoom = parseFloat(document.getElementById('crop-zoom').value) || 1;
+  _cropZoom = zoom;
+  const canvas = document.getElementById('crop-canvas');
+  const ctx = canvas.getContext('2d');
+  const scaledW = _cropImg.width * zoom;
+  const scaledH = _cropImg.height * zoom;
+  // Clamp offsets so image always covers the viewport
+  _cropOffX = Math.min(0, Math.max(SIZE - scaledW, _cropOffX));
+  _cropOffY = Math.min(0, Math.max(SIZE - scaledH, _cropOffY));
+  ctx.clearRect(0, 0, SIZE, SIZE);
+  ctx.drawImage(_cropImg, _cropOffX, _cropOffY, scaledW, scaledH);
+  // Update small preview
+  const prev = document.getElementById('crop-preview-canvas');
+  const pCtx = prev.getContext('2d');
+  pCtx.clearRect(0, 0, 64, 64);
+  pCtx.drawImage(canvas, 0, 0, SIZE, SIZE, 0, 0, 64, 64);
+}
+
+function cropBindEvents() {
+  const vp = document.getElementById('crop-viewport');
+  // Remove old listeners by cloning
+  const fresh = vp.cloneNode(true);
+  vp.parentNode.replaceChild(fresh, vp);
+  // Re-attach canvas child reference
+  // Pointer events for drag
+  fresh.addEventListener('pointerdown', e => {
+    _cropDragging = true;
+    _cropDragStartX = e.clientX; _cropDragStartY = e.clientY;
+    _cropOffXStart = _cropOffX; _cropOffYStart = _cropOffY;
+    fresh.setPointerCapture(e.pointerId);
+    e.preventDefault();
+  });
+  fresh.addEventListener('pointermove', e => {
+    if (!_cropDragging) return;
+    _cropOffX = _cropOffXStart + (e.clientX - _cropDragStartX);
+    _cropOffY = _cropOffYStart + (e.clientY - _cropDragStartY);
+    cropDraw();
+  });
+  fresh.addEventListener('pointerup', () => { _cropDragging = false; });
+  // Scroll-to-zoom
+  fresh.addEventListener('wheel', e => {
+    e.preventDefault();
+    const zSlider = document.getElementById('crop-zoom');
+    const delta = -e.deltaY * 0.001;
+    zSlider.value = Math.min(4, Math.max(1, parseFloat(zSlider.value) + delta));
+    cropDraw();
+  }, { passive: false });
+}
+
+function cropBack() {
+  document.getElementById('photo-crop-zone').style.display = 'none';
+  document.getElementById('photo-upload-zone').style.display = 'block';
+  document.getElementById('photo-file-input').value = '';
+  _cropImg = null;
+}
+
+function cropApply() {
+  // Render final 400×400 circle crop to a canvas then export as JPEG
+  const SIZE = 260;
+  const out = document.createElement('canvas');
+  out.width = 400; out.height = 400;
+  const ctx = out.getContext('2d');
+  // Scale up from crop canvas
+  const src = document.getElementById('crop-canvas');
+  ctx.drawImage(src, 0, 0, SIZE, SIZE, 0, 0, 400, 400);
+  const dataUrl = out.toDataURL('image/jpeg', 0.88);
+  _pendingPhotoDataUrl = dataUrl;
+
+  // Update the preview circle in the upload zone
+  const previewImg = document.getElementById('photo-preview-img');
+  previewImg.src = dataUrl; previewImg.style.display = 'block';
+  document.getElementById('photo-preview-initials').style.display = 'none';
+
+  // Switch back to upload zone, enable save
+  document.getElementById('photo-crop-zone').style.display = 'none';
+  document.getElementById('photo-upload-zone').style.display = 'block';
+  const statusEl = document.getElementById('photo-status');
+  statusEl.style.color = 'var(--success, #22c55e)';
+  statusEl.textContent = '✓ Looks good — click Save to apply.';
+  document.getElementById('photo-save-btn').disabled = false;
+  document.getElementById('photo-remove-btn').style.display = '';
 }
 
 function saveProfilePhoto() {
