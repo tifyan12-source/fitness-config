@@ -1119,7 +1119,7 @@ let S;
 try { S = JSON.parse(localStorage.getItem(STORE_KEY)) || seedState(); } catch { S = seedState(); }
 function save() { try { localStorage.setItem(STORE_KEY, JSON.stringify(S)); } catch {} renderAll(); }
 function resetDemo() {
-  if (!confirm('Reset this profile’s local workout demo data?')) return;
+  if (!confirm('Reset this profile local workout demo data?')) return;
   const profiles = S.trainees;
   S = seedState();
   S.trainees = profiles;
@@ -1642,29 +1642,29 @@ function commentHtml(name, ini, style, text, ts, ctx) {
 }
 function applyTraineePlanVisibility() {
   const available = traineeHasCoach && traineePlanMatchesDemo;
-  document.getElementById(‘plan-calendar-content’).style.display = available ? ‘’ : ‘none’;
-  document.getElementById(‘plan-progress-content’).style.display = available ? ‘’ : ‘none’;
-  document.getElementById(‘plan-calendar-unavailable’).style.display = available ? ‘none’ : ‘’;
-  document.getElementById(‘plan-progress-unavailable’).style.display = available ? ‘none’ : ‘’;
+  document.getElementById('plan-calendar-content').style.display = available ? '' : 'none';
+  document.getElementById('plan-progress-content').style.display = available ? '' : 'none';
+  document.getElementById('plan-calendar-unavailable').style.display = available ? 'none' : '';
+  document.getElementById('plan-progress-unavailable').style.display = available ? 'none' : '';
 
   // Render pending coach invites + Find a Coach CTA when no coach connected
   const noCoachMsg = traineeHasCoach
-    ? `<div class="card-title">Assigned plan: ${esc(S.trainees[0]?.plan || ‘not set’)}</div>
-       <div class="page-subtitle">This prototype includes the Tokyo Marathon sample plan only. Your coach’s assigned plan will appear here once connected.</div>`
+    ? `<div class="card-title">Assigned plan: ${esc(S.trainees[0]?.plan || 'not set')}</div>
+       <div class="page-subtitle">This prototype includes the Tokyo Marathon sample plan only. Your coach's assigned plan will appear here once connected.</div>`
     : `<div class="card-title">No coach connected yet</div>
        <div class="page-subtitle" style="margin-bottom:12px">Your calendar and progress unlock once a coach assigns you a plan.</div>
        <div id="inline-invites"></div>
-       <button class="btn btn-primary btn-sm" onclick="showTraineeView(‘findcoach’)" style="margin-top:10px">🔍 Find a Coach</button>`;
+       <button class="btn btn-primary btn-sm" onclick="showTraineeView('findcoach')" style="margin-top:10px">🔍 Find a Coach</button>`;
 
-  document.getElementById(‘plan-calendar-unavailable’).innerHTML = noCoachMsg;
-  document.getElementById(‘plan-progress-unavailable’).innerHTML = noCoachMsg;
+  document.getElementById('plan-calendar-unavailable').innerHTML = noCoachMsg;
+  document.getElementById('plan-progress-unavailable').innerHTML = noCoachMsg;
 
   // Populate inline pending invites if renderInvites exists (Firebase)
-  if (!traineeHasCoach && window.renderInvites) window.renderInvites(‘inline-invites’);
+  if (!traineeHasCoach && window.renderInvites) window.renderInvites('inline-invites');
 
   // Always show all sidebar tabs for trainees
-  document.querySelectorAll(‘#trainee-sidebar [data-view]’).forEach(item => {
-    item.style.display = ‘’;
+  document.querySelectorAll('#trainee-sidebar [data-view]').forEach(item => {
+    item.style.display = '';
   });
 }
 
