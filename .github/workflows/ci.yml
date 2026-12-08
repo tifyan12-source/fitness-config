@@ -1,0 +1,103 @@
+name: CI — Validate before merge to main
+
+on:
+  push:
+    branches: [staging]
+  pull_request:
+    branches: [main]
+
+jobs:
+  validate:
+    name: Syntax & sanity checks
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Extract and check inline JS from index.html
+        run: |
+          node - <<'EOF'
+          const fs = require('fs');
+          const html = fs.readFileSync('index.html', 'utf8');
+
+          // Extract the first (and only) <script> block
+          const start = html.indexOf('<script>');
+          const end   = html.lastIndexOf('</script>');
+          if (start === -1 || end === -1) {
+            console.error('ERROR: Could not find <script> block in index.html');
+            process.exit(1);
+          }
+          const js = html.slice(start + 8, end);
+
+          // Write to a temp file and check syntax via Node
+          fs.writeFileSync('/tmp/inline_check.js', js);
+          EOF
+
+          node --check /tmp/inline_check.js
+          echo "✅ Inline script syntax OK"
+
+      - name: Check for curly/smart quotes in JS
+        run: |
+          node - <<'EOF'
+          const fs = require('fs');
+          const html = fs.readFileSync('index.html', 'utf8');
+          const start = html.indexOf('<script>');
+          const end   = html.lastIndexOf('</script>');
+          const js = html.slice(start + 8, end);
+
+          const curly = ['‘','’','“','”'];
+          const found = [];
+          js.split('\n').forEach((line, i) => {
+            curly.forEach(ch => {
+              if (line.includes(ch)) found.push(`  Line ${start + i + 1}: ${line.trim()}`);
+            });
+          });
+          if (found.length) {
+            console.error('ERROR: Curly/smart quotes found in inline script (these break JS parsing):');
+            found.forEach(l => console.error(l));
+            process.exit(1);
+          }
+          console.log('✅ No curly quotes in inline script');
+          EOF
+
+      - name: Check required DOM IDs are present
+        run: |
+          node - <<'EOF'
+          const fs = require('fs');
+          const html = fs.readFileSync('index.html', 'utf8');
+
+          // IDs that firebase.js expects to exist
+          const required = [
+            'auth-screen', 'profile-menu-button', 'profile-menu-panel',
+            'social-chat', 'friend-list', 'friend-requests', 'social-workouts',
+            'social-chat-title', 'coach-sidebar', 'trainee-sidebar',
+            'coach-views', 'trainee-views', 'network-graph', 'coach-invites',
+          ];
+
+          const missing = required.filter(id => !html.includes(`id="${id}"`));
+          if (missing.length) {
+            console.error('ERROR: These required DOM IDs are missing from index.html:');
+            missing.forEach(id => console.error(`  #${id}`));
+            process.exit(1);
+          }
+          console.log(`✅ All ${required.length} required DOM IDs present`);
+          EOF
+
+      - name: Check fitCoachApp is defined
+        run: |
+          node - <<'EOF'
+          const fs = require('fs');
+          const html = fs.readFileSync('index.html', 'utf8');
+          if (!html.includes('window.fitCoachApp = {')) {
+            console.error('ERROR: window.fitCoachApp is not defined in index.html');
+            process.exit(1);
+          }
+          console.log('✅ window.fitCoachApp defined');
+          EOF
+
+      - name: Summary
+        run: echo "🎉 All checks passed — safe to merge to main"
