@@ -1048,13 +1048,13 @@ let traineeHasCoach = true, traineePlanMatchesDemo = true;
 function switchRole(r) {
   role = r;
   document.getElementById('coach-sidebar').style.display = r === 'coach' ? '' : 'none';
-  document.getElementById('trainee-sidebar').style.display = r === 'trainee' && traineeHasCoach ? '' : 'none';
+  // Always show trainee sidebar and views — no coach required
+  document.getElementById('trainee-sidebar').style.display = r === 'trainee' ? '' : 'none';
   document.getElementById('coach-views').style.display = r === 'coach' ? '' : 'none';
-  document.getElementById('trainee-views').style.display = r === 'trainee' && traineeHasCoach ? '' : 'none';
-  document.getElementById('trainee-onboarding').style.display = r === 'trainee' && !traineeHasCoach ? '' : 'none';
+  document.getElementById('trainee-views').style.display = r === 'trainee' ? '' : 'none';
+  document.getElementById('trainee-onboarding').style.display = 'none'; // replaced by inline cards
   if (r === 'coach') showCoachView(coachView, detailId);
-  else if (traineeHasCoach) showTraineeView(traineeView);
-  else if (window.renderInvites) window.renderInvites();
+  else showTraineeView(traineeView);
   if (r === 'trainee') applyTraineePlanVisibility();
 }
 
@@ -1090,7 +1090,7 @@ function showTraineeView(name) {
 function renderBottomNav() {
   const items = role === 'coach'
     ? [['dashboard','📊','Home'],['plans','📋','Plans'],['network','🕸️','Network'],['social','👥','Community'],['notifications','🔔','Alerts','notifs']]
-    : [['calendar','📅','Calendar'],...(traineePlanMatchesDemo ? [['progress','📈','Progress']] : []),['messages','💬','Messages','messages'],['social','👥','Community']];
+    : [['calendar','📅','Calendar'],['progress','📈','Progress'],['messages','💬','Messages','messages'],['social','👥','Community'],['squad','🤝','My Squad']];
   const cur = role === 'coach' ? coachView : traineeView;
   const fn = role === 'coach' ? 'showCoachView' : 'showTraineeView';
   document.getElementById('bottomnav').innerHTML = items.map(([v, ic, label, count]) =>
@@ -1353,16 +1353,30 @@ function commentHtml(name, ini, style, text, ts, ctx) {
 }
 function applyTraineePlanVisibility() {
   const available = traineeHasCoach && traineePlanMatchesDemo;
-  document.getElementById('plan-calendar-content').style.display = available ? '' : 'none';
-  document.getElementById('plan-progress-content').style.display = available ? '' : 'none';
-  document.getElementById('plan-calendar-unavailable').style.display = available ? 'none' : '';
-  document.getElementById('plan-progress-unavailable').style.display = available ? 'none' : '';
-  const message = traineeHasCoach
-    ? `<div class="card-title">Assigned plan: ${esc(S.trainees[0]?.plan || 'not set')}</div><div class="page-subtitle">This prototype currently includes the Tokyo Marathon sample plan only. Your coach’s assigned plan details will appear here once connected.</div>`
-    : '<div class="card-title">Connect with a coach first</div><div class="page-subtitle">Your training calendar and progress are available after you accept a coach invitation.</div>';
-  document.getElementById('plan-calendar-unavailable').innerHTML = message;
-  document.getElementById('plan-progress-unavailable').innerHTML = message;
-  document.querySelectorAll('#trainee-sidebar [data-view="progress"]').forEach(item => { item.style.display = traineePlanMatchesDemo ? '' : 'none'; });
+  document.getElementById(‘plan-calendar-content’).style.display = available ? ‘’ : ‘none’;
+  document.getElementById(‘plan-progress-content’).style.display = available ? ‘’ : ‘none’;
+  document.getElementById(‘plan-calendar-unavailable’).style.display = available ? ‘none’ : ‘’;
+  document.getElementById(‘plan-progress-unavailable’).style.display = available ? ‘none’ : ‘’;
+
+  // Render pending coach invites + Find a Coach CTA when no coach connected
+  const noCoachMsg = traineeHasCoach
+    ? `<div class="card-title">Assigned plan: ${esc(S.trainees[0]?.plan || ‘not set’)}</div>
+       <div class="page-subtitle">This prototype includes the Tokyo Marathon sample plan only. Your coach’s assigned plan will appear here once connected.</div>`
+    : `<div class="card-title">No coach connected yet</div>
+       <div class="page-subtitle" style="margin-bottom:12px">Your calendar and progress unlock once a coach assigns you a plan.</div>
+       <div id="inline-invites"></div>
+       <button class="btn btn-primary btn-sm" onclick="showTraineeView(‘findcoach’)" style="margin-top:10px">🔍 Find a Coach</button>`;
+
+  document.getElementById(‘plan-calendar-unavailable’).innerHTML = noCoachMsg;
+  document.getElementById(‘plan-progress-unavailable’).innerHTML = noCoachMsg;
+
+  // Populate inline pending invites if renderInvites exists (Firebase)
+  if (!traineeHasCoach && window.renderInvites) window.renderInvites(‘inline-invites’);
+
+  // Always show all sidebar tabs for trainees
+  document.querySelectorAll(‘#trainee-sidebar [data-view]’).forEach(item => {
+    item.style.display = ‘’;
+  });
 }
 
 function sendCoachReply() {

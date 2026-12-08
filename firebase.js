@@ -253,7 +253,7 @@ window.assignPlan = async () => {
 async function renderInvites() {
   if (!currentUser) return;
   const containers = activeRole === 'trainee'
-    ? [document.getElementById('relationship-invites'), document.getElementById('trainee-extra-invites')].filter(Boolean)
+    ? [document.getElementById('relationship-invites'), document.getElementById('trainee-extra-invites'), document.getElementById('inline-invites')].filter(Boolean)
     : [document.getElementById('coach-invites')].filter(Boolean);
   if (!containers.length) return;
   try {
