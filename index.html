@@ -370,6 +370,32 @@ tr:hover td { background: var(--surface-2); }
     </div>
   </nav>
 
+  <!-- Feedback modal -->
+  <div id="feedback-modal" style="display:none;position:fixed;inset:0;z-index:1000;background:rgba(0,0,0,0.5);align-items:center;justify-content:center">
+    <div style="background:var(--surface);border-radius:var(--radius);padding:24px;max-width:440px;width:90%;box-shadow:var(--shadow-lg)">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px">
+        <div style="font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:17px">Send feedback</div>
+        <button onclick="closeFeedback()" style="background:none;border:none;font-size:20px;cursor:pointer;color:var(--fg-muted)">✕</button>
+      </div>
+      <label class="form-label">Type</label>
+      <select class="form-input" id="feedback-type" style="margin-bottom:12px">
+        <option value="idea">💡 Idea or feature request</option>
+        <option value="bug">🐞 Something is broken</option>
+        <option value="praise">👍 What I like</option>
+        <option value="other">Other</option>
+      </select>
+      <label class="form-label">How is FitCoach working for you?</label>
+      <div id="feedback-stars" style="display:flex;gap:4px;margin-bottom:12px;font-size:26px;cursor:pointer;user-select:none"></div>
+      <label class="form-label">Your feedback</label>
+      <textarea class="form-input" id="feedback-text" rows="5" maxlength="2000" placeholder="What should be better? What is confusing?" style="margin-bottom:6px;resize:vertical"></textarea>
+      <div id="feedback-status" style="font-size:12px;min-height:16px;margin-bottom:10px;color:var(--fg-muted)"></div>
+      <div style="display:flex;gap:8px;justify-content:flex-end">
+        <button class="btn btn-secondary btn-sm" onclick="closeFeedback()">Cancel</button>
+        <button class="btn btn-primary btn-sm" id="feedback-send-btn" onclick="submitFeedback()">Send</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Photo upload modal -->
   <div id="photo-modal" style="display:none;position:fixed;inset:0;z-index:1000;background:rgba(0,0,0,0.5);align-items:center;justify-content:center">
     <div style="background:var(--surface);border-radius:var(--radius);padding:24px;max-width:420px;width:90%;box-shadow:var(--shadow-lg)">
@@ -441,6 +467,7 @@ tr:hover td { background: var(--surface-2); }
         <div class="sidebar-item" data-view="notifications" onclick="showCoachView('notifications')"><span class="icon">🔔</span> Notifications <span class="badge" data-count="notifs"></span></div>
         <div class="sidebar-item" data-view="network" onclick="showCoachView('network')"><span class="icon">🕸️</span> My Network</div>
         <div class="sidebar-item" data-view="coachprofile" onclick="showCoachView('coachprofile')"><span class="icon">🪪</span> My Profile</div>
+        <div class="sidebar-item" onclick="openFeedback()"><span class="icon">💬</span> Send feedback</div>
       </div>
       <div class="sidebar-section">
         <div class="sidebar-label">Trainees</div>
@@ -459,6 +486,7 @@ tr:hover td { background: var(--surface-2); }
         <div class="sidebar-item" data-view="social" onclick="showTraineeView('social')"><span class="icon">👥</span> Community</div>
         <div class="sidebar-item" data-view="squad" onclick="showTraineeView('squad')"><span class="icon">🤝</span> My Squad</div>
         <div class="sidebar-item" data-view="findcoach" onclick="showTraineeView('findcoach')"><span class="icon">🔍</span> Find a Coach</div>
+        <div class="sidebar-item" onclick="openFeedback()"><span class="icon">💬</span> Send feedback</div>
       </div>
       <div class="sidebar-section">
         <div class="sidebar-label">My Coach</div>
@@ -2190,6 +2218,56 @@ function setNavPhoto(dataUrl) {
   if (!img) return;
   if (dataUrl) { img.src = dataUrl; img.style.display = 'block'; if (ini) ini.style.display = 'none'; }
   else { img.style.display = 'none'; if (ini) ini.style.display = ''; }
+}
+
+// ================================================================
+// FEEDBACK
+// ================================================================
+let _feedbackRating = 0;
+function renderFeedbackStars() {
+  document.getElementById('feedback-stars').innerHTML = [1,2,3,4,5].map(n =>
+    `<span onclick="_feedbackRating=${n};renderFeedbackStars()" style="color:${n <= _feedbackRating ? '#f59e0b' : 'var(--border)'}">★</span>`).join('');
+}
+function openFeedback() {
+  _feedbackRating = 0;
+  document.getElementById('feedback-text').value = '';
+  document.getElementById('feedback-type').value = 'idea';
+  document.getElementById('feedback-status').textContent = '';
+  document.getElementById('feedback-send-btn').disabled = false;
+  renderFeedbackStars();
+  document.getElementById('feedback-modal').style.display = 'flex';
+}
+function closeFeedback() { document.getElementById('feedback-modal').style.display = 'none'; }
+async function submitFeedback() {
+  const statusEl = document.getElementById('feedback-status');
+  const text = document.getElementById('feedback-text').value.trim();
+  if (!text) { statusEl.style.color = 'var(--error, #ef4444)'; statusEl.textContent = 'Please write a few words first.'; return; }
+  const entry = {
+    type: document.getElementById('feedback-type').value,
+    rating: _feedbackRating || null,
+    text,
+    role: role,
+    page: role === 'coach' ? coachView : traineeView,
+    userAgent: navigator.userAgent.slice(0, 200)
+  };
+  const btn = document.getElementById('feedback-send-btn');
+  btn.disabled = true;
+  try {
+    if (window._demoMode || !window.fitCoachCloud || !window.fitCoachCloud.submitFeedback) {
+      // Demo mode has no backend: keep a local copy so the flow can be tested
+      const list = JSON.parse(localStorage.getItem('fitcoach:feedback') || '[]');
+      list.push({ ...entry, createdAt: new Date().toISOString() });
+      localStorage.setItem('fitcoach:feedback', JSON.stringify(list));
+    } else {
+      await window.fitCoachCloud.submitFeedback(entry);
+    }
+    closeFeedback();
+    toast('Thanks! Your feedback was sent.');
+  } catch (e) {
+    btn.disabled = false;
+    statusEl.style.color = 'var(--error, #ef4444)';
+    statusEl.textContent = 'Could not send: ' + (e.message || 'try again');
+  }
 }
 
 function openPhotoUpload() {

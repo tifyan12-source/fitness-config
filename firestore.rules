@@ -174,5 +174,18 @@ service cloud.firestore {
         allow update, delete: if false;
       }
     }
+
+    // Feedback: any signed-in user can submit; nobody can read it from the app.
+    // Read it in Firebase console > Firestore Database > feedback.
+    match /feedback/{id} {
+      allow create: if signedIn() &&
+        request.resource.data.authorId == request.auth.uid &&
+        request.resource.data.text is string &&
+        request.resource.data.text.size() > 0 &&
+        request.resource.data.text.size() <= 2000 &&
+        request.resource.data.type in ['idea', 'bug', 'praise', 'other'] &&
+        request.resource.data.keys().hasOnly(['type', 'rating', 'text', 'role', 'page', 'userAgent', 'authorId', 'authorName', 'authorEmail', 'createdAt']);
+      allow read, update, delete: if false;
+    }
   }
 }

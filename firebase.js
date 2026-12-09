@@ -431,6 +431,16 @@ window.commentOnWorkout = async postId => {
 };
 
 window.fitCoachCloud = {
+  async submitFeedback(entry) {
+    if (!currentUser) throw new Error('Please sign in first');
+    await addDoc(collection(db, 'feedback'), {
+      ...entry,
+      authorId: currentUser.uid,
+      authorName: currentProfile?.name || '',
+      authorEmail: currentUser.email || '',
+      createdAt: serverTimestamp()
+    });
+  },
   async publishWorkout(workoutTitle, workoutDate) {
     if (!currentUser || activeRole !== 'trainee') return;
     try {
